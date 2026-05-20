@@ -2,6 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { eq } from 'drizzle-orm';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 import { requireRole, requireUser } from '@/lib/auth/session';
 import {
@@ -12,7 +15,75 @@ import {
   getSeanceById,
 } from '@/lib/queries/seances';
 import { getOrCreateConversation } from '@/lib/queries/conversations';
+import { db } from '@/lib/db/client';
+import { proProfiles, sportifProfiles } from '@/lib/db/schema';
+import { sendBookingConfirmed, sendBookingCancelled } from '@/lib/email/send';
+import { createSupabaseAdminClient } from '@/lib/supabase/admin';
+import { clientConfig } from '@/lib/env';
 import type { ActionResult } from '@/lib/auth/actions';
+
+// Envoi d'email non-bloquant : on log et on swallow l'erreur pour ne pas casser le flow UX
+async function fireEmail(promise: Promise<unknown>) {
+  try {
+    await promise;
+  } catch (e) {
+    console.error('[email] send failed (non-blocking)', e);
+  }
+}
+
+async function getPartiesForSeance(seanceId: string) {
+  const seance = await getSeanceById(seanceId);
+  if (!seance) return null;
+  const [pro] = await db
+    .select({
+      id: proProfiles.id,
+      prenom: proProfiles.prenom,
+      nom: proProfiles.nom,
+      ville: proProfiles.ville,
+    })
+    .from(proProfiles)
+    .where(eq(proProfiles.id, seance.proId))
+    .limit(1);
+  const [sportif] = await db
+    .select({
+      id: sportifProfiles.id,
+      prenom: sportifProfiles.prenom,
+      nom: sportifProfiles.nom,
+    })
+    .from(sportifProfiles)
+    .where(eq(sportifProfiles.id, seance.sportifId))
+    .limit(1);
+
+  // Emails depuis auth.users via admin client
+  const admin = createSupabaseAdminClient();
+  const [proAuth, sportifAuth] = await Promise.all([
+    pro ? admin.auth.admin.getUserById(pro.id) : Promise.resolve({ data: null }),
+    sportif ? admin.auth.admin.getUserById(sportif.id) : Promise.resolve({ data: null }),
+  ]);
+
+  return {
+    seance,
+    pro: pro ? { ...pro, email: proAuth.data?.user?.email ?? null } : null,
+    sportif: sportif
+      ? { ...sportif, email: sportifAuth.data?.user?.email ?? null }
+      : null,
+  };
+}
+
+function formatSeanceDate(d: Date) {
+  return {
+    date: format(d, 'EEE d MMM', { locale: fr }),
+    heure: format(d, 'HH:mm', { locale: fr }),
+  };
+}
+
+function safeAppUrl() {
+  try {
+    return clientConfig().NEXT_PUBLIC_APP_URL;
+  } catch {
+    return 'https://nakama-brown.vercel.app';
+  }
+}
 
 const bookSchema = z.object({
   proId: z.string().uuid(),
@@ -52,6 +123,26 @@ export async function bookSeanceAction(
   // Crée (ou récupère) la conversation entre sportif et pro pour faciliter l'échange
   await getOrCreateConversation(parsed.data.proId, user.id).catch(() => null);
 
+  // Email de notification au pro : nouvelle demande à valider (non-bloquant)
+  void fireEmail(
+    (async () => {
+      const parties = await getPartiesForSeance(result.seance.id);
+      if (!parties?.pro?.email) return;
+      const { date, heure } = formatSeanceDate(result.seance.dateDebut);
+      const url = `${safeAppUrl()}/dashboard`;
+      await sendBookingConfirmed(parties.pro.email, {
+        destinataireRole: 'pro',
+        prenom: parties.pro.prenom,
+        partenaireNom:
+          `${parties.sportif?.prenom ?? ''} ${parties.sportif?.nom ?? ''}`.trim(),
+        date,
+        heure,
+        lieu: result.seance.lieu ?? parties.pro.ville ?? undefined,
+        detailUrl: url,
+      });
+    })(),
+  );
+
   revalidatePath('/rdv');
   revalidatePath('/dashboard');
   revalidatePath('/agenda');
@@ -76,6 +167,25 @@ export async function acceptSeanceAction(
 
   const updated = await acceptSeance(parsed.data.seanceId);
   if (!updated) return { ok: false, error: 'Impossible de confirmer (déjà traitée ?)' };
+
+  // Email au sportif : séance confirmée
+  void fireEmail(
+    (async () => {
+      const parties = await getPartiesForSeance(parsed.data.seanceId);
+      if (!parties?.sportif?.email) return;
+      const { date, heure } = formatSeanceDate(updated.dateDebut);
+      const url = `${safeAppUrl()}/rdv`;
+      await sendBookingConfirmed(parties.sportif.email, {
+        destinataireRole: 'sportif',
+        prenom: parties.sportif.prenom,
+        partenaireNom: `${parties.pro?.prenom ?? ''} ${parties.pro?.nom ?? ''}`.trim(),
+        date,
+        heure,
+        lieu: updated.lieu ?? parties.pro?.ville ?? undefined,
+        detailUrl: url,
+      });
+    })(),
+  );
 
   revalidatePath('/dashboard');
   revalidatePath('/agenda');
@@ -105,6 +215,53 @@ export async function cancelSeanceAction(
 
   const updated = await cancelSeance(parsed.data.seanceId, parsed.data.reason);
   if (!updated) return { ok: false, error: 'Annulation échouée' };
+
+  // Email aux deux parties (sauf à l'initiateur)
+  void fireEmail(
+    (async () => {
+      const parties = await getPartiesForSeance(parsed.data.seanceId);
+      if (!parties) return;
+      const { date, heure } = formatSeanceDate(updated.dateDebut);
+      const url = `${safeAppUrl()}/rdv`;
+      const isInitProRequest = user.id === parties.pro?.id;
+      const recipients: Array<{
+        email: string;
+        prenom: string;
+        partenaireNom: string;
+        role: 'sportif' | 'pro';
+      }> = [];
+      if (!isInitProRequest && parties.pro?.email) {
+        recipients.push({
+          email: parties.pro.email,
+          prenom: parties.pro.prenom,
+          partenaireNom:
+            `${parties.sportif?.prenom ?? ''} ${parties.sportif?.nom ?? ''}`.trim(),
+          role: 'pro',
+        });
+      }
+      if (isInitProRequest && parties.sportif?.email) {
+        recipients.push({
+          email: parties.sportif.email,
+          prenom: parties.sportif.prenom,
+          partenaireNom: `${parties.pro?.prenom ?? ''} ${parties.pro?.nom ?? ''}`.trim(),
+          role: 'sportif',
+        });
+      }
+      await Promise.all(
+        recipients.map((r) =>
+          sendBookingCancelled(r.email, {
+            destinataireRole: r.role,
+            prenom: r.prenom,
+            partenaireNom: r.partenaireNom,
+            date,
+            heure,
+            raison: parsed.data.reason,
+            searchUrl: url,
+          }),
+        ),
+      );
+    })(),
+  );
 
   revalidatePath('/dashboard');
   revalidatePath('/agenda');

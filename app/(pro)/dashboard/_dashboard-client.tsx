@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Bell,
@@ -14,18 +14,30 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
-import { format, isToday, parseISO } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 import { useCountUp } from '@/hooks/use-count-up';
-import { useUserStore } from '@/stores/user-store';
-import { pros, seances, sportifs } from '@/lib/mock-data';
 import { containerVariants, itemVariants } from '@/lib/animations';
 import { cn } from '@/lib/utils';
 import { formatPrice } from '@/lib/formatters';
-import { SeanceDetailDialog } from '@/components/pro/seance-detail-dialog';
 import { PendingRequests, type PendingRequest } from '@/components/pro/pending-requests';
-import type { Seance } from '@/types';
+
+export type DashboardPro = {
+  id: string;
+  prenom: string;
+  note: number;
+  nbAvis: number;
+};
+
+export type DashboardSeance = {
+  id: string;
+  sportifNom: string;
+  carteNom: string | null;
+  dateISO: string;
+  dureeMinutes: number;
+  statut: 'en_attente' | 'confirmee' | 'annulee' | 'terminee';
+};
 
 const SPARKLINE_DATA = [
   { month: 'Nov', value: 1200 },
@@ -37,25 +49,22 @@ const SPARKLINE_DATA = [
 ];
 
 export function DashboardClient({
+  pro,
   pendingRequests,
+  todaySeances,
 }: {
+  pro: DashboardPro;
   pendingRequests: PendingRequest[];
+  todaySeances: DashboardSeance[];
 }) {
   const router = useRouter();
-  const pro = useUserStore((s) => s.pro) ?? pros[4]!;
-  const [selectedSeance, setSelectedSeance] = useState<Seance | null>(null);
-
   const today = useMemo(() => new Date(), []);
-
-  const todaySeances = useMemo(
+  const sortedTodaySeances = useMemo(
     () =>
-      seances
-        .filter(
-          (s) =>
-            s.proId === pro.id && isToday(parseISO(s.date)) && s.statut !== 'annulee',
-        )
-        .sort((a, b) => parseISO(a.date).getTime() - parseISO(b.date).getTime()),
-    [pro.id],
+      [...todaySeances].sort(
+        (a, b) => parseISO(a.dateISO).getTime() - parseISO(b.dateISO).getTime(),
+      ),
+    [todaySeances],
   );
 
   return (
@@ -139,8 +148,9 @@ export function DashboardClient({
                 Aujourd’hui
               </h3>
               <span className="text-text-tertiary text-[12px] capitalize">
-                {format(today, 'EEEE d MMMM', { locale: fr })} · {todaySeances.length}{' '}
-                séance{todaySeances.length > 1 ? 's' : ''}
+                {format(today, 'EEEE d MMMM', { locale: fr })} ·{' '}
+                {sortedTodaySeances.length} séance
+                {sortedTodaySeances.length > 1 ? 's' : ''}
               </span>
             </div>
             <button
@@ -153,18 +163,14 @@ export function DashboardClient({
             </button>
           </div>
 
-          {todaySeances.length === 0 ? (
+          {sortedTodaySeances.length === 0 ? (
             <p className="text-text-tertiary py-10 text-center text-sm">
               Aucune séance aujourd’hui. Profite-en pour planifier la suite.
             </p>
           ) : (
             <ul className="flex flex-col">
-              {todaySeances.map((seance, i) => {
-                const client = sportifs.find((s) => s.id === seance.sportifId);
-                const carte = pro.cartesServices.find(
-                  (c) => c.id === seance.carteServiceId,
-                );
-                const start = parseISO(seance.date);
+              {sortedTodaySeances.map((seance, i) => {
+                const start = parseISO(seance.dateISO);
                 const isPending = seance.statut === 'en_attente';
                 const dur =
                   seance.dureeMinutes >= 60
@@ -174,7 +180,7 @@ export function DashboardClient({
                   <li key={seance.id}>
                     <button
                       type="button"
-                      onClick={() => setSelectedSeance(seance)}
+                      onClick={() => router.push('/agenda')}
                       className={cn(
                         'hover:bg-surface-elevated/40 grid w-full grid-cols-[60px_1fr_auto_auto] items-center gap-4 py-3.5 text-left transition-colors',
                         i > 0 && 'border-border/40 border-t',
@@ -185,10 +191,10 @@ export function DashboardClient({
                       </span>
                       <div className="min-w-0">
                         <div className="text-text-primary truncate text-sm font-medium">
-                          {client ? `${client.prenom} ${client.nom}` : 'Client'}
+                          {seance.sportifNom}
                         </div>
                         <div className="text-text-secondary truncate text-xs">
-                          {carte?.nom ?? 'Séance'} · {dur}
+                          {seance.carteNom ?? 'Séance'} · {dur}
                         </div>
                       </div>
                       <span
@@ -261,12 +267,6 @@ export function DashboardClient({
       </motion.section>
 
       <Clock aria-hidden="true" className="hidden" />
-
-      <SeanceDetailDialog
-        seance={selectedSeance}
-        open={selectedSeance !== null}
-        onClose={() => setSelectedSeance(null)}
-      />
     </motion.div>
   );
 }
