@@ -2,11 +2,13 @@
 
 import { z } from 'zod';
 
+import { eq } from 'drizzle-orm';
+
 import { requireRole } from '@/lib/auth/session';
 import { upsertSportifProfile } from '@/lib/queries/sportif';
 import { updateProProfile } from '@/lib/queries/pros';
 import { db } from '@/lib/db/client';
-import { proProfiles } from '@/lib/db/schema';
+import { proProfiles, cartesServices } from '@/lib/db/schema';
 import { geocodeToCoords } from '@/lib/mapbox/geocode';
 import type { ActionResult } from '@/lib/auth/actions';
 
@@ -105,6 +107,16 @@ const proSchema = z.object({
     suiviAutonomie: z.number().int().min(1).max(10),
     dataRessenti: z.number().int().min(1).max(10),
   }),
+  premiereCarte: z
+    .object({
+      nom: z.string().min(2),
+      sport: z.string().min(1),
+      description: z.string().optional().default(''),
+      tarifHeure: z.number().int().min(10),
+      dureeMinutes: z.number().int().min(15).max(240),
+      format: z.enum(['presentiel', 'distanciel', 'hybride']).default('presentiel'),
+    })
+    .optional(),
 });
 
 export async function completeProOnboarding(
@@ -181,6 +193,27 @@ export async function completeProOnboarding(
 
   // Le silence le warning lint sur updateProProfile non utilisé
   void updateProProfile;
+
+  // Crée la première carte de service si fournie et si le pro n'en a pas encore
+  if (parsed.data.premiereCarte) {
+    const existing = await db
+      .select({ id: cartesServices.id })
+      .from(cartesServices)
+      .where(eq(cartesServices.proId, user.id))
+      .limit(1);
+
+    if (existing.length === 0) {
+      await db.insert(cartesServices).values({
+        proId: user.id,
+        nom: parsed.data.premiereCarte.nom,
+        sport: parsed.data.premiereCarte.sport,
+        description: parsed.data.premiereCarte.description || null,
+        tarifHeure: parsed.data.premiereCarte.tarifHeure,
+        dureeMinutes: parsed.data.premiereCarte.dureeMinutes,
+        format: parsed.data.premiereCarte.format,
+      });
+    }
+  }
 
   return { ok: true };
 }
