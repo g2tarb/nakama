@@ -19,8 +19,16 @@ import type { LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { cn, getSpecialiteLabel } from '@/lib/utils';
-import { useUserStore } from '@/stores/user-store';
-import { pros } from '@/lib/mock-data';
+
+export type LayoutProInfo = {
+  prenom: string;
+  nom: string;
+  specialite: string;
+  photoUrl: string | null;
+};
+
+const FALLBACK_PHOTO =
+  'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&h=400&fit=crop&q=80';
 
 type SidebarItem = {
   href: string;
@@ -55,11 +63,19 @@ const DESKTOP_NAV: ReadonlyArray<{ href: string; label: string }> = [
   { href: '/revenus', label: 'Revenus' },
 ];
 
-export function ProLayoutShell({ children }: { children: React.ReactNode }) {
+export function ProLayoutShell({
+  children,
+  pro,
+}: {
+  children: React.ReactNode;
+  pro: LayoutProInfo | null;
+}) {
   const pathname = usePathname();
-  const pro = useUserStore((s) => s.pro) ?? pros[4]!;
 
-  const specLabel = getSpecialiteLabel(pro.specialite);
+  const specLabel = pro ? getSpecialiteLabel(pro.specialite as never) : 'Pro';
+  const photoSrc = pro?.photoUrl ?? FALLBACK_PHOTO;
+  const prenom = pro?.prenom ?? 'Toi';
+  const nom = pro?.nom ?? '';
 
   const activeMobileHref = MOBILE_NAV.find(
     ({ href }) => pathname === href || (pathname?.startsWith(`${href}/`) ?? false),
@@ -125,8 +141,8 @@ export function ProLayoutShell({ children }: { children: React.ReactNode }) {
           >
             <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full">
               <Image
-                src={pro.photo}
-                alt={pro.prenom}
+                src={photoSrc}
+                alt={prenom}
                 fill
                 sizes="32px"
                 className="object-cover"
@@ -134,7 +150,7 @@ export function ProLayoutShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-text-primary truncate text-[13px] font-semibold">
-                {pro.prenom} {pro.nom}
+                {prenom} {nom}
               </div>
               <div className="text-text-tertiary truncate text-[11px]">{specLabel}</div>
             </div>

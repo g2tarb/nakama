@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -20,6 +19,7 @@ import { motion } from 'framer-motion';
 
 import { signOutAction } from '@/lib/auth/actions';
 import { containerVariants, itemVariants } from '@/lib/animations';
+import { PhotoUpload } from '@/components/common/photo-upload';
 
 export type ProfilSportif = {
   prenom: string;
@@ -28,9 +28,6 @@ export type ProfilSportif = {
   ville: string | null;
   photoUrl: string | null;
 };
-
-const FALLBACK_PHOTO =
-  'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&h=400&fit=crop&q=80';
 
 type MenuKey =
   | 'mon-profil'
@@ -127,20 +124,12 @@ export default function ProfilHubPage({ sportif }: { sportif: ProfilSportif }) {
       animate="visible"
       className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px]"
     >
-      {/* En-tête profil compact */}
+      {/* En-tête profil avec upload photo */}
       <motion.section
         variants={itemVariants}
         className="bg-card border-border/40 mb-6 flex items-center gap-4 rounded-xl border p-4"
       >
-        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full">
-          <Image
-            src={sportif.photoUrl ?? FALLBACK_PHOTO}
-            alt={sportif.prenom}
-            fill
-            sizes="56px"
-            className="object-cover"
-          />
-        </div>
+        <PhotoUpload currentPhotoUrl={sportif.photoUrl} size={64} />
         <div className="min-w-0 flex-1">
           <h1 className="text-text-primary text-[16px] font-semibold">
             {sportif.prenom} {sportif.nom}
@@ -150,12 +139,6 @@ export default function ProfilHubPage({ sportif }: { sportif: ProfilSportif }) {
             {sportif.ville ?? ''}
           </p>
         </div>
-        <Link
-          href="/profil/info"
-          className="text-accent-gold text-[12px] font-medium hover:underline"
-        >
-          Voir
-        </Link>
       </motion.section>
 
       <ul className="flex flex-col gap-2">
