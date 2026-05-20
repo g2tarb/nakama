@@ -81,10 +81,21 @@ export default function ConnexionPage() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="w-full max-w-md px-4"
+      className="relative w-full max-w-md px-4"
     >
-      <div className="mb-10 text-center">
-        <span className="text-accent-gold text-4xl font-bold">NAKAMA</span>
+      <div className="mb-10 flex justify-center">
+        <span aria-label="NAKAMA" className="inline-flex">
+          {'NAKAMA'.split('').map((letter, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className="nk-shine-letter text-4xl font-bold tracking-[0.05em]"
+              style={{ animationDelay: `${i * 0.18}s` }}
+            >
+              {letter}
+            </span>
+          ))}
+        </span>
       </div>
 
       <div className="border-border bg-surface mb-8 flex overflow-hidden rounded-lg border">
