@@ -1,13 +1,25 @@
 'use client';
 
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { ArrowLeft, Calendar, Heart, MapPin, MessageCircle, Star } from 'lucide-react';
+import {
+  ArrowLeft,
+  Calendar,
+  Heart,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  Star,
+} from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { SPORTS_DISPONIBLES } from '@/lib/constants';
 import { formatPrice, formatPricePerHour, formatDate } from '@/lib/formatters';
 import { cn, getSpecialiteLabel } from '@/lib/utils';
+import { ensureConversationWithProAction } from '@/lib/actions/messages';
+import { useHaptic } from '@/hooks/use-haptic';
+import { useToast } from '@/components/common/toast';
 import type { Pro } from '@/types';
 
 const FALLBACK_PHOTO =
@@ -21,7 +33,28 @@ export default function FicheProClient({
   matchScore: number | null;
 }) {
   const router = useRouter();
+  const haptic = useHaptic();
+  const toast = useToast();
+  const [isContactPending, startContact] = useTransition();
   const specialiteLabel = getSpecialiteLabel(pro.specialite);
+
+  const handleContact = () => {
+    haptic('tap');
+    startContact(async () => {
+      const r = await ensureConversationWithProAction({ proId: pro.id });
+      if (!r.ok) {
+        haptic('error');
+        toast(r.error, 'error');
+        return;
+      }
+      router.push(`/messages/${r.data!.conversationId}`);
+    });
+  };
+
+  const handleFavoriClick = () => {
+    haptic('tap');
+    toast('Les favoris arrivent bientôt', 'info');
+  };
 
   const sportLabel = (value: string) =>
     SPORTS_DISPONIBLES.find((s) => s.value === value)?.label ?? value;
@@ -61,7 +94,8 @@ export default function FicheProClient({
         </button>
         <button
           type="button"
-          aria-label="Ajouter aux favoris"
+          onClick={handleFavoriClick}
+          aria-label="Ajouter aux favoris (bientôt)"
           className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm transition-all hover:bg-black/65 active:translate-y-px"
         >
           <Heart size={18} />
@@ -217,11 +251,16 @@ export default function FicheProClient({
         <div className="mx-auto flex max-w-[480px] gap-2.5 md:max-w-[640px]">
           <button
             type="button"
-            onClick={() => router.push('/messages')}
+            onClick={handleContact}
+            disabled={isContactPending}
             aria-label="Contacter"
-            className="border-border/60 hover:border-accent-muted text-text-primary hover:bg-surface-elevated flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition-all active:translate-y-px"
+            className="border-border/60 hover:border-accent-muted text-text-primary hover:bg-surface-elevated flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition-all active:translate-y-px disabled:opacity-50"
           >
-            <MessageCircle size={18} />
+            {isContactPending ? (
+              <Loader2 size={18} className="animate-spin" />
+            ) : (
+              <MessageCircle size={18} />
+            )}
           </button>
           <button
             type="button"

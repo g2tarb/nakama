@@ -66,9 +66,11 @@ const DESKTOP_NAV: ReadonlyArray<{ href: string; label: string }> = [
 export function ProLayoutShell({
   children,
   pro,
+  unreadCount = 0,
 }: {
   children: React.ReactNode;
   pro: LayoutProInfo | null;
+  unreadCount?: number;
 }) {
   const pathname = usePathname();
 
@@ -98,9 +100,10 @@ export function ProLayoutShell({
         </div>
 
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4">
-          {SIDEBAR_ITEMS.map(({ href, label, icon: Icon, badge }) => {
+          {SIDEBAR_ITEMS.map(({ href, label, icon: Icon }) => {
             const isActive =
               pathname === href || (pathname?.startsWith(`${href}/`) ?? false);
+            const showMsgBadge = href === '/messages' && unreadCount > 0;
             return (
               <Link
                 key={href}
@@ -124,9 +127,9 @@ export function ProLayoutShell({
                 )}
                 <Icon size={17} className="relative z-10" strokeWidth={1.75} />
                 <span className="relative z-10 flex-1">{label}</span>
-                {badge !== undefined && (
-                  <span className="bg-accent-gold relative z-10 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold text-[var(--color-background)]">
-                    {badge}
+                {showMsgBadge && (
+                  <span className="bg-danger relative z-10 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold text-white tabular-nums">
+                    {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
               </Link>
@@ -205,17 +208,13 @@ export function ProLayoutShell({
             })}
           </nav>
           <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <button
-              type="button"
-              aria-label="Notifications"
+            <Link
+              href="/dashboard"
+              aria-label="Demandes en attente"
               className="text-text-secondary hover:text-text-primary hover:bg-card relative flex h-9 w-9 items-center justify-center rounded-full transition-colors"
             >
               <Bell size={17} />
-              <span
-                aria-hidden="true"
-                className="bg-accent-gold ring-background absolute top-2 right-2 h-1.5 w-1.5 rounded-full ring-2"
-              />
-            </button>
+            </Link>
             <Link
               href="/parametres"
               aria-label="Mon profil"
@@ -239,6 +238,7 @@ export function ProLayoutShell({
         <div className="mx-auto flex h-20 max-w-[480px] items-stretch px-2">
           {MOBILE_NAV.map(({ href, label, icon: Icon }) => {
             const isActive = href === activeMobileHref;
+            const showBadge = href === '/messages' && unreadCount > 0;
             return (
               <Link
                 key={href}
@@ -258,11 +258,18 @@ export function ProLayoutShell({
                   animate={isActive ? { y: -1, scale: 1.05 } : { y: 0, scale: 1 }}
                   transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                   className={cn(
-                    'flex flex-col items-center gap-0.5 transition-colors',
+                    'relative flex flex-col items-center gap-0.5 transition-colors',
                     isActive ? 'text-accent-gold' : 'text-text-tertiary',
                   )}
                 >
-                  <Icon size={22} strokeWidth={isActive ? 2 : 1.75} />
+                  <span className="relative">
+                    <Icon size={22} strokeWidth={isActive ? 2 : 1.75} />
+                    {showBadge && (
+                      <span className="bg-danger ring-background absolute -top-1 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-bold text-white tabular-nums ring-2">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
+                  </span>
                   <span className="text-[11px] font-medium">{label}</span>
                 </motion.span>
               </Link>

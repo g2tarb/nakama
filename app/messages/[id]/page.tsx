@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { and, eq, or } from 'drizzle-orm';
 
 import { getCurrentUser } from '@/lib/auth/session';
-import { listMessages } from '@/lib/queries/conversations';
+import { listMessages, markMessagesAsRead } from '@/lib/queries/conversations';
 import { db } from '@/lib/db/client';
 import { conversations, proProfiles, sportifProfiles } from '@/lib/db/schema';
 
@@ -65,6 +65,9 @@ export default async function ConversationPage({
   const partner: ConversationPartner | null = partnerRow ?? null;
 
   const dbMessages = await listMessages(id);
+
+  // Marque comme lus les messages reçus dans cette conversation
+  await markMessagesAsRead(id, user.id).catch(() => null);
   const initialMessages = dbMessages.map((m) => ({
     id: m.id,
     contenu: m.contenu,
