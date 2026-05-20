@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "check": "pnpm lint && pnpm typecheck",
+    "smoke": "tsx scripts/smoke-flow.ts",
     "prepare": "husky"
   },
   "dependencies": {
