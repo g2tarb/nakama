@@ -1,13 +1,16 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, Inbox, X } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 import { cn } from '@/lib/utils';
 import { formatPrice } from '@/lib/formatters';
 import { acceptSeanceAction, cancelSeanceAction } from '@/lib/actions/seances';
+import { useHaptic } from '@/hooks/use-haptic';
+import { useToast } from '@/components/common/toast';
+import { EmptyState } from '@/components/common/empty-state';
 
 export type PendingRequest = {
   seanceId: string;
@@ -27,31 +30,42 @@ export function PendingRequests({ initial }: { initial: PendingRequest[] }) {
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const haptic = useHaptic();
+  const toast = useToast();
 
   const handleAccept = (id: string) => {
+    haptic('medium');
     setPendingId(id);
     setError(null);
     startTransition(async () => {
       const r = await acceptSeanceAction({ seanceId: id });
       setPendingId(null);
       if (!r.ok) {
+        haptic('error');
         setError(r.error);
+        toast(r.error, 'error');
         return;
       }
+      haptic('success');
+      toast('Demande acceptée. Le sportif est notifié.', 'success');
       setRequests((rs) => rs.filter((x) => x.seanceId !== id));
     });
   };
 
   const handleRefuse = (id: string) => {
+    haptic('light');
     setPendingId(id);
     setError(null);
     startTransition(async () => {
       const r = await cancelSeanceAction({ seanceId: id, reason: 'Refusé par le pro' });
       setPendingId(null);
       if (!r.ok) {
+        haptic('error');
         setError(r.error);
+        toast(r.error, 'error');
         return;
       }
+      toast('Demande refusée.', 'info');
       setRequests((rs) => rs.filter((x) => x.seanceId !== id));
     });
   };
@@ -62,9 +76,12 @@ export function PendingRequests({ initial }: { initial: PendingRequest[] }) {
         <h3 className="text-text-primary text-[15px] font-semibold">
           Nouvelles demandes
         </h3>
-        <p className="text-text-tertiary mt-3 text-[13px]">
-          Aucune demande en attente. Tes nouveaux clients apparaîtront ici.
-        </p>
+        <EmptyState
+          icon={Inbox}
+          title="Boîte vide"
+          description="Tes nouveaux clients apparaîtront ici dès leur première demande."
+          className="py-10"
+        />
       </div>
     );
   }

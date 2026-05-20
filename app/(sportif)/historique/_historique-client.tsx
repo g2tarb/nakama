@@ -11,6 +11,11 @@ import { containerVariants, itemVariants } from '@/lib/animations';
 import { cn } from '@/lib/utils';
 import { RESSENTI_EMOJIS } from '@/lib/constants';
 import { createAvisAction } from '@/lib/actions/avis';
+import { useHaptic } from '@/hooks/use-haptic';
+import { useToast } from '@/components/common/toast';
+import { EmptyState } from '@/components/common/empty-state';
+import { PullToRefresh } from '@/components/common/pull-to-refresh';
+import { History } from 'lucide-react';
 
 const FALLBACK_PHOTO =
   'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&h=400&fit=crop&q=80';
@@ -47,7 +52,7 @@ export default function HistoriquePage({
   };
 
   return (
-    <>
+    <PullToRefresh>
       <motion.div
         variants={containerVariants}
         initial="hidden"
@@ -66,9 +71,12 @@ export default function HistoriquePage({
         </motion.header>
 
         {list.length === 0 ? (
-          <p className="text-text-tertiary py-12 text-center text-sm">
-            Pas encore de séance terminée. Commence ton parcours.
-          </p>
+          <EmptyState
+            icon={History}
+            title="Aucune séance terminée"
+            description="Ton historique apparaîtra ici une fois tes premières séances effectuées."
+            cta={{ label: 'Réserver maintenant', href: '/recherche' }}
+          />
         ) : (
           <ul className="flex flex-col gap-2.5">
             {list.map((seance) => {
@@ -149,7 +157,7 @@ export default function HistoriquePage({
           onSuccess={() => handleAvisCreated(selected.id)}
         />
       )}
-    </>
+    </PullToRefresh>
   );
 }
 
@@ -166,8 +174,11 @@ function AvisModal({
   const [commentaire, setCommentaire] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const haptic = useHaptic();
+  const toast = useToast();
 
   const submit = () => {
+    haptic('medium');
     setError(null);
     startTransition(async () => {
       const r = await createAvisAction({
@@ -176,9 +187,13 @@ function AvisModal({
         commentaire: commentaire.trim() || undefined,
       });
       if (!r.ok) {
+        haptic('error');
         setError(r.error);
+        toast(r.error, 'error');
         return;
       }
+      haptic('success');
+      toast('Merci pour ton avis !', 'success');
       onSuccess();
     });
   };

@@ -11,12 +11,16 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { formatPrice } from '@/lib/formatters';
 import { bookSeanceAction } from '@/lib/actions/seances';
+import { useHaptic } from '@/hooks/use-haptic';
+import { useToast } from '@/components/common/toast';
 import type { Pro } from '@/types';
 
 const CRENEAUX = ['09:00', '10:00', '11:00', '14:00', '15:00', '16:00', '17:00'];
 
 export function ReservationClient({ pro }: { pro: Pro }) {
   const router = useRouter();
+  const haptic = useHaptic();
+  const toast = useToast();
   const [isPending, startTransition] = useTransition();
 
   const [step, setStep] = useState(0);
@@ -38,6 +42,7 @@ export function ReservationClient({ pro }: { pro: Pro }) {
   const handleConfirm = () => {
     if (!service || !selectedDate || !selectedHeure) return;
     setServerError(null);
+    haptic('medium');
     const [h, m] = selectedHeure.split(':').map(Number);
     const date = parseISO(selectedDate);
     date.setHours(h ?? 9, m ?? 0, 0, 0);
@@ -50,9 +55,13 @@ export function ReservationClient({ pro }: { pro: Pro }) {
         lieu: pro.ville,
       });
       if (!res.ok) {
+        haptic('error');
         setServerError(res.error);
+        toast(res.error, 'error');
         return;
       }
+      haptic('success');
+      toast('Demande envoyée au coach !', 'success');
       router.push('/reservation/confirmation');
       router.refresh();
     });

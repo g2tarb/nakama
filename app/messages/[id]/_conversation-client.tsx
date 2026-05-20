@@ -9,6 +9,8 @@ import { fr } from 'date-fns/locale';
 
 import { cn } from '@/lib/utils';
 import { sendMessageAction } from '@/lib/actions/messages';
+import { useHaptic } from '@/hooks/use-haptic';
+import { useToast } from '@/components/common/toast';
 
 export type ConversationPartner = {
   id: string;
@@ -41,6 +43,8 @@ export function ConversationClient({
   initialMessages: UiMessage[];
 }) {
   const router = useRouter();
+  const haptic = useHaptic();
+  const toast = useToast();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [messages, setMessages] = useState<UiMessage[]>(initialMessages);
   const [inputValue, setInputValue] = useState('');
@@ -55,6 +59,7 @@ export function ConversationClient({
     e.preventDefault();
     const trimmed = inputValue.trim();
     if (!trimmed) return;
+    haptic('tap');
 
     const tempId = `tmp-${Date.now()}`;
     const optimistic: UiMessage = {
@@ -70,7 +75,9 @@ export function ConversationClient({
     startTransition(async () => {
       const r = await sendMessageAction({ conversationId, contenu: trimmed });
       if (!r.ok) {
+        haptic('error');
         setError(r.error);
+        toast(r.error, 'error');
         setMessages((prev) => prev.filter((m) => m.id !== tempId));
         return;
       }
