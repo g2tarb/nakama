@@ -41,7 +41,7 @@ const SIDEBAR_ITEMS: ReadonlyArray<SidebarItem> = [
   { href: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
   { href: '/agenda', label: 'Agenda', icon: Calendar },
   { href: '/clients', label: 'Mes athlètes', icon: Users },
-  { href: '/messages', label: 'Messages', icon: MessageCircle, badge: 3 },
+  { href: '/messages', label: 'Messages', icon: MessageCircle },
   { href: '/cartes-services', label: 'Cartes de service', icon: CreditCard },
   { href: '/revenus', label: 'Revenus', icon: TrendingUp },
   { href: '/parametres', label: 'Réglages', icon: Settings },
@@ -51,7 +51,7 @@ const MOBILE_NAV: ReadonlyArray<{ href: string; label: string; icon: LucideIcon 
   { href: '/dashboard', label: 'Bord', icon: Home },
   { href: '/agenda', label: 'Agenda', icon: Calendar },
   { href: '/clients', label: 'Athlètes', icon: Users },
-  { href: '/cartes-services', label: 'Cartes', icon: CreditCard },
+  { href: '/messages', label: 'Messages', icon: MessageCircle },
   { href: '/revenus', label: 'Revenus', icon: TrendingUp },
 ];
 
@@ -59,7 +59,7 @@ const DESKTOP_NAV: ReadonlyArray<{ href: string; label: string }> = [
   { href: '/dashboard', label: 'Bord' },
   { href: '/agenda', label: 'Agenda' },
   { href: '/clients', label: 'Athlètes' },
-  { href: '/cartes-services', label: 'Cartes' },
+  { href: '/messages', label: 'Messages' },
   { href: '/revenus', label: 'Revenus' },
 ];
 
