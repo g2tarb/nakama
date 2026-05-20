@@ -172,27 +172,29 @@ export default function ConnexionPage() {
           )}
         </div>
 
-        {/* Sélection rôle */}
-        <div>
-          <p className="text-text-secondary mb-2 text-xs font-medium">Je suis :</p>
-          <div className="flex gap-3">
-            {(['sportif', 'pro'] as const).map((r) => (
-              <button
-                key={r}
-                type="button"
-                onClick={() => setValue('role', r)}
-                className={cn(
-                  'flex-1 rounded-[10px] border py-2.5 text-sm font-medium capitalize transition-all',
-                  role === r
-                    ? 'border-accent-gold bg-accent-gold/10 text-accent-gold'
-                    : 'border-border text-text-secondary hover:border-text-tertiary',
-                )}
-              >
-                {r === 'pro' ? 'Professionnel' : 'Sportif'}
-              </button>
-            ))}
+        {/* Sélection rôle — uniquement à l'inscription (sert au flow d'onboarding) */}
+        {tab === 'inscription' && (
+          <div>
+            <p className="text-text-secondary mb-2 text-xs font-medium">Je suis :</p>
+            <div className="flex gap-3">
+              {(['sportif', 'pro'] as const).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  onClick={() => setValue('role', r)}
+                  className={cn(
+                    'flex-1 rounded-[10px] border py-2.5 text-sm font-medium capitalize transition-all',
+                    role === r
+                      ? 'border-accent-gold bg-accent-gold/10 text-accent-gold'
+                      : 'border-border text-text-secondary hover:border-text-tertiary',
+                  )}
+                >
+                  {r === 'pro' ? 'Professionnel' : 'Sportif'}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {serverError && (
           <p
