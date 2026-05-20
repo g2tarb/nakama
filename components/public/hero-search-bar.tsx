@@ -126,11 +126,13 @@ export function HeroSearchBar() {
           active={openField === 'ville'}
           onClick={() => setOpenField(openField === 'ville' ? null : 'ville')}
         />
-        <button type="button" onClick={handleSearch} className="nk-btn m-1">
-          <span>
-            <Search size={16} />
-            Rechercher
-          </span>
+        <button
+          type="button"
+          onClick={handleSearch}
+          className="bg-primary text-primary-foreground hover:bg-accent-gold-hover focus-visible:ring-ring/50 m-1 inline-flex items-center justify-center gap-1.5 rounded-[10px] px-4 py-2 text-[13.5px] font-semibold transition-all hover:-translate-y-px focus-visible:ring-3 active:translate-y-px md:px-5"
+        >
+          <Search size={14} />
+          Rechercher
         </button>
       </div>
 
