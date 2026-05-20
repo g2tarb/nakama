@@ -15,12 +15,6 @@ const ENDINGS = [
   'te ressemble',
 ];
 
-// Plus long ending utilisé comme spacer invisible pour réserver la largeur
-const LONGEST_ENDING = ENDINGS.reduce(
-  (longest, current) => (current.length > longest.length ? current : longest),
-  '',
-);
-
 const ROTATION_INTERVAL_MS = 2800;
 const NAKAMA_LETTERS = ['N', 'a', 'k', 'a', 'm', 'a'];
 
@@ -46,30 +40,25 @@ export function RotatingHeadline({ shine = false, shineKey = 0 }: Props) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
-      className="nk-display text-text-primary mt-6"
+      className="nk-display text-text-primary mt-6 text-center"
     >
-      Trouve le <NakamaWord shineKey={shineKey} shine={shine} /> qui{' '}
-      {/* Wrapper qui réserve la largeur du plus long ending → aucun reflow */}
-      <span className="relative inline-block align-baseline whitespace-nowrap">
-        {/* Spacer invisible (réserve l'espace, jamais animé) */}
-        <span aria-hidden="true" className="invisible">
-          {LONGEST_ENDING}
-        </span>
-        {/* Ending visible en absolute */}
-        <span className="absolute inset-0 flex items-baseline whitespace-nowrap">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={ENDINGS[index]}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="inline-block"
-            >
-              {ENDINGS[index]}
-            </motion.span>
-          </AnimatePresence>
-        </span>
+      <span className="block">
+        Trouve le <NakamaWord shineKey={shineKey} shine={shine} /> qui
+      </span>
+      {/* Ending sur sa propre ligne, centré sous "qui", jamais en débord */}
+      <span className="relative mt-1 block leading-[1.1]" style={{ minHeight: '1.15em' }}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={ENDINGS[index]}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="block px-2 break-words"
+          >
+            {ENDINGS[index]}
+          </motion.span>
+        </AnimatePresence>
       </span>
     </motion.h1>
   );
