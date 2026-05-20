@@ -512,11 +512,7 @@ a {
    ============================================ */
 .nk-shine-letter {
   display: inline-block;
-  font-family: var(--font-heading, 'Inter', system-ui, sans-serif);
-  font-weight: 800;
-  font-size: clamp(56px, 14vw, 140px);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  font: inherit;
   background: linear-gradient(
     100deg,
     #77530a 0%,
@@ -535,10 +531,11 @@ a {
   text-shadow:
     0 0 24px rgba(229, 181, 71, 0.4),
     0 0 48px rgba(229, 181, 71, 0.18);
-  filter: drop-shadow(0 4px 24px rgba(229, 181, 71, 0.35));
-  animation:
-    nk-shine-shimmer 2.4s ease-in-out infinite,
-    nk-shine-pulse 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 4px 18px rgba(229, 181, 71, 0.35));
+  /* shimmer = background-position seul, ne touche pas au transform → pas de conflit avec Framer Motion */
+  animation: nk-shine-shimmer 2.4s ease-in-out infinite;
+  transform-origin: center bottom;
+  will-change: background-position;
 }
 
 @keyframes nk-shine-shimmer {
@@ -550,18 +547,6 @@ a {
   }
   100% {
     background-position: 0% 50%;
-  }
-}
-
-@keyframes nk-shine-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    filter: drop-shadow(0 4px 24px rgba(229, 181, 71, 0.35));
-  }
-  50% {
-    transform: scale(1.05);
-    filter: drop-shadow(0 6px 36px rgba(229, 181, 71, 0.6));
   }
 }
 

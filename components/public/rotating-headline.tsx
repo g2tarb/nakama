@@ -15,6 +15,12 @@ const ENDINGS = [
   'te ressemble',
 ];
 
+// Plus long ending utilisé comme spacer invisible pour réserver la largeur
+const LONGEST_ENDING = ENDINGS.reduce(
+  (longest, current) => (current.length > longest.length ? current : longest),
+  '',
+);
+
 const ROTATION_INTERVAL_MS = 2800;
 const NAKAMA_LETTERS = ['N', 'a', 'k', 'a', 'm', 'a'];
 
@@ -42,60 +48,78 @@ export function RotatingHeadline({ shine = false, shineKey = 0 }: Props) {
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
       className="nk-display text-text-primary mt-6"
     >
-      Trouve le{' '}
-      <span
-        key={`nakama-${shineKey}`}
-        className="relative inline-flex align-baseline"
-        aria-label="Nakama"
-      >
-        {NAKAMA_LETTERS.map((letter, i) => (
-          <motion.span
-            key={i}
-            aria-hidden="true"
-            initial={shine ? { scale: 0.6, opacity: 0.3 } : false}
-            animate={
-              shine
-                ? {
-                    scale: [0.6, 1.25, 1],
-                    opacity: [0.3, 1, 1],
-                  }
-                : {}
-            }
-            transition={{
-              duration: 0.7,
-              delay: shine ? i * 0.13 : 0,
-              ease: [0.22, 1, 0.36, 1],
-              times: [0, 0.5, 1],
-            }}
-            className={
-              shine ? 'nk-shine-letter inline-block' : 'text-accent-gold inline-block'
-            }
-            style={{
-              fontSize: 'inherit',
-              fontWeight: 'inherit',
-              lineHeight: 'inherit',
-              letterSpacing: 'inherit',
-            }}
-          >
-            {letter}
-          </motion.span>
-        ))}
-      </span>{' '}
-      qui{' '}
-      <span className="relative inline-block align-baseline">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={ENDINGS[index]}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-block"
-          >
-            {ENDINGS[index]}
-          </motion.span>
-        </AnimatePresence>
+      Trouve le <NakamaWord shineKey={shineKey} shine={shine} /> qui{' '}
+      {/* Wrapper qui réserve la largeur du plus long ending → aucun reflow */}
+      <span className="relative inline-block align-baseline whitespace-nowrap">
+        {/* Spacer invisible (réserve l'espace, jamais animé) */}
+        <span aria-hidden="true" className="invisible">
+          {LONGEST_ENDING}
+        </span>
+        {/* Ending visible en absolute */}
+        <span className="absolute inset-0 flex items-baseline whitespace-nowrap">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={ENDINGS[index]}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className="inline-block"
+            >
+              {ENDINGS[index]}
+            </motion.span>
+          </AnimatePresence>
+        </span>
       </span>
     </motion.h1>
+  );
+}
+
+/**
+ * Mot "Nakama" stable au repos, animé lettre par lettre quand shine=true.
+ * Chaque lettre dans un span inline-block avec transform-origin center bottom :
+ * le scale ne pousse pas les voisines (transform = paint-only).
+ */
+export function NakamaWord({ shine, shineKey }: { shine: boolean; shineKey: number }) {
+  return (
+    <span
+      key={`nakama-${shineKey}`}
+      className="relative inline-flex align-baseline"
+      aria-label="Nakama"
+    >
+      {NAKAMA_LETTERS.map((letter, i) => (
+        <motion.span
+          key={i}
+          aria-hidden="true"
+          initial={shine ? { scale: 0.6, opacity: 0.3 } : false}
+          animate={
+            shine
+              ? {
+                  scale: [0.6, 1.18, 1],
+                  opacity: [0.3, 1, 1],
+                }
+              : {}
+          }
+          transition={{
+            duration: 0.7,
+            delay: shine ? i * 0.13 : 0,
+            ease: [0.22, 1, 0.36, 1],
+            times: [0, 0.5, 1],
+          }}
+          style={{
+            fontSize: 'inherit',
+            fontWeight: 'inherit',
+            lineHeight: 'inherit',
+            letterSpacing: 'inherit',
+            transformOrigin: 'center bottom',
+          }}
+          className={
+            shine ? 'nk-shine-letter inline-block' : 'text-accent-gold inline-block'
+          }
+        >
+          {letter}
+        </motion.span>
+      ))}
+    </span>
   );
 }

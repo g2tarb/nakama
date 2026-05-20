@@ -2,6 +2,8 @@
 
 import { motion } from 'framer-motion';
 
+const NAKAMA_LETTERS = ['N', 'a', 'k', 'a', 'm', 'a'];
+
 const ITEMS = [
   {
     name: 'Sofia M.',
@@ -29,7 +31,27 @@ export function Testimonials() {
       <div className="mx-auto max-w-[1080px]">
         <div className="mb-14 text-center">
           <span className="nk-eyebrow">Témoignages</span>
-          <h2 className="nk-h1 text-text-primary mt-3">Ils ont trouvé leur Nakama</h2>
+          <h2 className="nk-h1 text-text-primary mt-3">
+            Ils ont trouvé leur{' '}
+            <span aria-label="Nakama" className="inline-flex align-baseline">
+              {NAKAMA_LETTERS.map((l, i) => (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className="nk-shine-letter inline-block"
+                  style={{
+                    fontSize: 'inherit',
+                    fontWeight: 'inherit',
+                    lineHeight: 'inherit',
+                    letterSpacing: 'inherit',
+                    animationDelay: `${i * 0.18}s`,
+                  }}
+                >
+                  {l}
+                </span>
+              ))}
+            </span>
+          </h2>
         </div>
 
         <div className="grid gap-5 md:grid-cols-3">
