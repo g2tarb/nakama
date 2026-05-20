@@ -1,11 +1,14 @@
 'use client';
 
+import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronRight, Globe, MapPin, Star } from 'lucide-react';
+import { Check, ChevronRight, Globe, MapPin, Star } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 import { Button } from '@/components/ui/button';
+import { acceptSeanceAction, cancelSeanceAction } from '@/lib/actions/seances';
 import {
   Dialog,
   DialogContent,
@@ -24,7 +27,9 @@ interface SeanceDetailDialogProps {
   seance: Seance | null;
   open: boolean;
   onClose: () => void;
+  /** Optionnel : callback local après accept/cancel (ex. retirer de la liste localement). */
   onCancel?: (id: string) => void;
+  onAccept?: (id: string) => void;
 }
 
 const STATUT_PILL: Record<Seance['statut'], { label: string; cls: string }> = {
@@ -45,7 +50,11 @@ export function SeanceDetailDialog({
   open,
   onClose,
   onCancel,
+  onAccept,
 }: SeanceDetailDialogProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   if (!seance) return null;
 
   const pro = pros.find((p) => p.id === seance.proId);
@@ -61,17 +70,40 @@ export function SeanceDetailDialog({
   const statut = STATUT_PILL[seance.statut];
 
   const canCancel = seance.statut === 'confirmee' || seance.statut === 'en_attente';
+  const canAccept = seance.statut === 'en_attente';
 
   const handleCancel = () => {
-    if (!onCancel) return;
     if (
-      window.confirm(
+      !window.confirm(
         `Confirmer l'annulation de la séance du ${format(start, 'EEEE d MMMM à HH:mm', { locale: fr })} ?`,
       )
-    ) {
-      onCancel(seance.id);
+    )
+      return;
+    setError(null);
+    startTransition(async () => {
+      const r = await cancelSeanceAction({ seanceId: seance.id });
+      if (!r.ok) {
+        setError(r.error);
+        return;
+      }
+      onCancel?.(seance.id);
+      router.refresh();
       onClose();
-    }
+    });
+  };
+
+  const handleAccept = () => {
+    setError(null);
+    startTransition(async () => {
+      const r = await acceptSeanceAction({ seanceId: seance.id });
+      if (!r.ok) {
+        setError(r.error);
+        return;
+      }
+      onAccept?.(seance.id);
+      router.refresh();
+      onClose();
+    });
   };
 
   return (
@@ -195,26 +227,38 @@ export function SeanceDetailDialog({
           )}
         </div>
 
-        <DialogFooter className="flex flex-col gap-2 sm:flex-row">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="sm:flex-1"
-            disabled
-            title="Disponible en V2"
+        {error && (
+          <p
+            role="alert"
+            className="bg-danger/10 border-danger/30 text-danger rounded-md border px-3 py-2 text-xs"
           >
-            Reprogrammer
-          </Button>
-          {canCancel && onCancel && (
+            {error}
+          </p>
+        )}
+
+        <DialogFooter className="flex flex-col gap-2 sm:flex-row">
+          {canAccept && (
+            <Button
+              type="button"
+              size="sm"
+              className="sm:flex-1"
+              disabled={isPending}
+              onClick={handleAccept}
+            >
+              <Check size={14} />
+              {isPending ? 'Confirmation…' : 'Accepter'}
+            </Button>
+          )}
+          {canCancel && (
             <Button
               type="button"
               variant="destructive"
               size="sm"
               className="sm:flex-1"
+              disabled={isPending}
               onClick={handleCancel}
             >
-              Annuler la séance
+              {isPending ? '…' : 'Annuler la séance'}
             </Button>
           )}
           {!canCancel && (

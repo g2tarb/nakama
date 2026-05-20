@@ -1,9 +1,9 @@
 import 'server-only';
 
-import { and, asc, eq, gte, lte, or } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lte, or } from 'drizzle-orm';
 
 import { db } from '@/lib/db/client';
-import { seances, cartesServices } from '@/lib/db/schema';
+import { seances, cartesServices, proProfiles, sportifProfiles } from '@/lib/db/schema';
 import type { Seance } from '@/lib/db/schema';
 
 export async function listSeancesForPro(
@@ -158,4 +158,162 @@ export async function listSeancesPendingReminder() {
 
 export async function markReminderSent(id: string) {
   await db.update(seances).set({ rappelEnvoye: true }).where(eq(seances.id, id));
+}
+
+/* ────────── Helpers enrichis pour l'UI (jointures pro/sportif/carte) ────────── */
+
+export type SeanceWithPro = Seance & {
+  pro: {
+    id: string;
+    prenom: string;
+    nom: string;
+    photoUrl: string | null;
+    ville: string | null;
+  } | null;
+  carteNom: string | null;
+};
+
+export async function listSeancesForSportifWithPro(
+  sportifId: string,
+): Promise<SeanceWithPro[]> {
+  const rows = await db
+    .select()
+    .from(seances)
+    .where(eq(seances.sportifId, sportifId))
+    .orderBy(asc(seances.dateDebut));
+  if (rows.length === 0) return [];
+
+  const proIds = Array.from(new Set(rows.map((r) => r.proId)));
+  const carteIds = Array.from(
+    new Set(rows.map((r) => r.carteServiceId).filter((id): id is string => Boolean(id))),
+  );
+
+  const [prosRows, cartesRows] = await Promise.all([
+    db
+      .select({
+        id: proProfiles.id,
+        prenom: proProfiles.prenom,
+        nom: proProfiles.nom,
+        photoUrl: proProfiles.photoUrl,
+        ville: proProfiles.ville,
+      })
+      .from(proProfiles)
+      .where(inArray(proProfiles.id, proIds)),
+    carteIds.length
+      ? db
+          .select({ id: cartesServices.id, nom: cartesServices.nom })
+          .from(cartesServices)
+          .where(inArray(cartesServices.id, carteIds))
+      : Promise.resolve([] as { id: string; nom: string }[]),
+  ]);
+
+  const proMap = new Map(prosRows.map((p) => [p.id, p]));
+  const carteMap = new Map(cartesRows.map((c) => [c.id, c.nom]));
+
+  return rows.map((r) => ({
+    ...r,
+    pro: proMap.get(r.proId) ?? null,
+    carteNom: r.carteServiceId ? (carteMap.get(r.carteServiceId) ?? null) : null,
+  }));
+}
+
+export type SeanceWithSportif = Seance & {
+  sportif: {
+    id: string;
+    prenom: string;
+    nom: string;
+    photoUrl: string | null;
+  } | null;
+  carteNom: string | null;
+};
+
+export async function listSeancesForProWithSportif(
+  proId: string,
+  opts: { statut?: 'en_attente' | 'confirmee' | 'annulee' | 'terminee' } = {},
+): Promise<SeanceWithSportif[]> {
+  const conds = [eq(seances.proId, proId)];
+  if (opts.statut) conds.push(eq(seances.statut, opts.statut));
+
+  const rows = await db
+    .select()
+    .from(seances)
+    .where(and(...conds))
+    .orderBy(asc(seances.dateDebut));
+  if (rows.length === 0) return [];
+
+  const sportifIds = Array.from(new Set(rows.map((r) => r.sportifId)));
+  const carteIds = Array.from(
+    new Set(rows.map((r) => r.carteServiceId).filter((id): id is string => Boolean(id))),
+  );
+
+  const [sportifsRows, cartesRows] = await Promise.all([
+    db
+      .select({
+        id: sportifProfiles.id,
+        prenom: sportifProfiles.prenom,
+        nom: sportifProfiles.nom,
+        photoUrl: sportifProfiles.photoUrl,
+      })
+      .from(sportifProfiles)
+      .where(inArray(sportifProfiles.id, sportifIds)),
+    carteIds.length
+      ? db
+          .select({ id: cartesServices.id, nom: cartesServices.nom })
+          .from(cartesServices)
+          .where(inArray(cartesServices.id, carteIds))
+      : Promise.resolve([] as { id: string; nom: string }[]),
+  ]);
+
+  const sportifMap = new Map(sportifsRows.map((s) => [s.id, s]));
+  const carteMap = new Map(cartesRows.map((c) => [c.id, c.nom]));
+
+  return rows.map((r) => ({
+    ...r,
+    sportif: sportifMap.get(r.sportifId) ?? null,
+    carteNom: r.carteServiceId ? (carteMap.get(r.carteServiceId) ?? null) : null,
+  }));
+}
+
+// Utile pour le dashboard pro : seances créées récemment, statut en_attente
+export async function listPendingRequestsForPro(
+  proId: string,
+  limit = 10,
+): Promise<SeanceWithSportif[]> {
+  const rows = await db
+    .select()
+    .from(seances)
+    .where(and(eq(seances.proId, proId), eq(seances.statut, 'en_attente')))
+    .orderBy(desc(seances.createdAt))
+    .limit(limit);
+  if (rows.length === 0) return [];
+
+  const sportifIds = Array.from(new Set(rows.map((r) => r.sportifId)));
+  const carteIds = Array.from(
+    new Set(rows.map((r) => r.carteServiceId).filter((id): id is string => Boolean(id))),
+  );
+  const [sportifsRows, cartesRows] = await Promise.all([
+    db
+      .select({
+        id: sportifProfiles.id,
+        prenom: sportifProfiles.prenom,
+        nom: sportifProfiles.nom,
+        photoUrl: sportifProfiles.photoUrl,
+      })
+      .from(sportifProfiles)
+      .where(inArray(sportifProfiles.id, sportifIds)),
+    carteIds.length
+      ? db
+          .select({ id: cartesServices.id, nom: cartesServices.nom })
+          .from(cartesServices)
+          .where(inArray(cartesServices.id, carteIds))
+      : Promise.resolve([] as { id: string; nom: string }[]),
+  ]);
+  const sportifMap = new Map(sportifsRows.map((s) => [s.id, s]));
+  const carteMap = new Map(cartesRows.map((c) => [c.id, c.nom]));
+
+  return rows.map((r) => ({
+    ...r,
+    sportif: sportifMap.get(r.sportifId) ?? null,
+    carteNom: r.carteServiceId ? (carteMap.get(r.carteServiceId) ?? null) : null,
+  }));
 }
