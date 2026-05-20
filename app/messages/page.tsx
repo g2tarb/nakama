@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { desc, eq, inArray } from 'drizzle-orm';
 
@@ -10,7 +10,7 @@ import { db } from '@/lib/db/client';
 import { proProfiles, sportifProfiles, messages as messagesTable } from '@/lib/db/schema';
 import { formatRelative } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
-import { EmptyState } from '@/components/common/empty-state';
+import { EmptyConversations } from '@/components/common/empty-conversations';
 
 const FALLBACK_PHOTO =
   'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&h=400&fit=crop&q=80';
@@ -23,20 +23,7 @@ export default async function MessagesListPage() {
   if (convs.length === 0) {
     return (
       <Shell role={user.role}>
-        <EmptyState
-          icon={MessageCircle}
-          title="Aucune conversation"
-          description={
-            user.role === 'pro'
-              ? 'Tes échanges avec tes athlètes apparaîtront ici dès leur première réservation.'
-              : 'Réserve avec un coach et la conversation s’ouvrira automatiquement.'
-          }
-          cta={
-            user.role === 'sportif'
-              ? { label: 'Trouver un coach', href: '/recherche' }
-              : undefined
-          }
-        />
+        <EmptyConversations role={user.role} />
       </Shell>
     );
   }
