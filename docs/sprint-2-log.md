@@ -34,6 +34,20 @@ Jalon 1 complet, validé par Erwin le 2026-05-23.
   - pro layout shell : merge Logo + `LayoutProInfo` + `FALLBACK_PHOTO`
 - C6 — 2026-05-23 — `refacto(ux): fusionne la recherche dans /accueil et drop /recherche (C6)` — 31d1900 — `/recherche` supprimé (redirect 308 → `/accueil`), `/accueil` héberge HeroSearchBar + ResultsSection (carrousels filtrés + BottomSheet filtres) ou CurationSection (NextSession + curation + Comment ça marche) selon URL params. Bottom nav passe à 4 items.
 
-## Jalon 3 — déjà sur la branche
+## Jalon 3 — `feat/s2-j1-bugs-audit` (suite)
 
-C7 (commit 1d60302 `feat(pro): planning dense pour pros[4] + SeanceDetailDialog`) et C10 (commit 75e7401 `test(matching): vitest + 14 tests + centralisation helpers`) étaient déjà sur la branche avant la session. Pas de travail additionnel J3 à ce stade — c'est ce qui sera review en deuxième passe si besoin.
+C7 (commit 1d60302) et C10 (commit 75e7401) étaient déjà sur la branche avant la session, je vérifie la DoD :
+
+- C7 séances : générateur déterministe `generateProVedetteSeances()` produit 116 séances pour pros[4] sur 4 semaines (S-1, S, S+1, S+2), statuts mixtes (terminée passé / confirmée présent / en_attente+annulée futur). DoD ≥80 ✓
+- C7 athletes : 10 sportifs uniques (`SPORTIF_POOL`) ont des séances avec pros[4] → `/clients` agrège ces sportifs. DoD 8-12 ✓
+- C7 conversations : seulement 3 conversations pour pros[4] dans le mock initial → gap DoD (5-8). Ajout de 3 conversations (conv-016/017/018) datées mid-mai 2026 avec mix lu/non-lu pour faire ressortir des badges. Total : 6 ✓
+- C7 SeanceDetailDialog : branché sur `/agenda` (clic carte séance ouvre dialog complète : sport, format, lieu, prix via formatPrice, sportif lien, statut pill, ressenti client si présent, notes coach si présentes, actions accept/cancel). Dashboard timeline clique → `/agenda` (acceptable car la dialog vit côté agenda, pas un dupliquer maintenant).
+- C10 coverage : `pnpm vitest run --coverage` → matching.ts : 100% stmts / 100% lines / 100% funcs / 87.5% branches (DoD ≥80% ✓)
+- C10 helpers : `getStatutBadgeProps` (`lib/constants.ts`), `getSpecialiteLabel` (`lib/utils.ts`), `PillButton` (`components/common/pill-button.tsx`). `formats[0] ?? 'presentiel'` n'est plus répété (1 seule occurrence dans inscription/pro) → pas de helper inutile à créer (anti-overengineering).
+- C6 reliquat (Zustand `useSearchFilters` persist) : skippé. URL-params drivent state, la spec n'est pas claire sur le comportement quand URL est vide mais store rempli, le bénéfice UX (mémoriser la dernière recherche) ne justifie pas la complexité bidirectionnelle URL↔store. À reconsidérer si demande explicite.
+
+Commit ajouté dans la session :
+
+- C7 patch — 2026-05-23 — `feat(mock): ajoute 3 conversations pour pros[4] (5-8 DoD C7)` — 9f9e943
+
+Sprint 2 fonctionnellement complet sur la branche. À review par Erwin via la preview Vercel branche `feat/s2-j1-bugs-audit`, puis PR/merge sur `main`.
