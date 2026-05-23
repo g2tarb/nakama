@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { getCurrentUser } from '@/lib/auth/session';
+import { getCurrentUser, isAuthConfigured } from '@/lib/auth/session';
 import { ProLayoutShell } from './_layout-shell';
 
 export const metadata: Metadata = {
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ProLayout({ children }: { children: React.ReactNode }) {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  if (!isAuthConfigured()) {
     return <ProLayoutShell>{children}</ProLayoutShell>;
   }
 

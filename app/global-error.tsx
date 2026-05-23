@@ -1,11 +1,23 @@
 'use client';
 
+import { useEffect } from 'react';
+
 export default function GlobalError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    console.error('[global-error]', {
+      message: error.message,
+      stack: error.stack,
+      digest: error.digest,
+      route: typeof window !== 'undefined' ? window.location.pathname : 'unknown',
+    });
+  }, [error]);
+
   return (
     <html lang="fr">
       <body
