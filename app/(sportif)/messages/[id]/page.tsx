@@ -56,11 +56,11 @@ export default function ConversationPage({
   }
 
   return (
-    <div className="flex h-[calc(100vh-9rem)] flex-col md:h-[calc(100vh-3.5rem)]">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-border/60 bg-background/85 flex items-center gap-3 border-b px-4 py-3 backdrop-blur-md">
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={() => router.push('/messages')}
           aria-label="Retour"
           className="text-text-secondary hover:text-text-primary hover:bg-card -ml-1 flex h-9 w-9 items-center justify-center rounded-full transition-colors active:translate-y-px"
         >
