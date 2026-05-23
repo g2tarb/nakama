@@ -1,9 +1,19 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { ImageResponse } from 'next/og';
 
+export const runtime = 'nodejs';
 export const size = { width: 32, height: 32 };
 export const contentType = 'image/png';
 
 export default function Icon() {
+  const svg = readFileSync(
+    join(process.cwd(), 'public/logos/nakama-primaire.svg'),
+    'utf-8',
+  );
+  const dataUrl = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
+
   return new ImageResponse(
     <div
       style={{
@@ -13,13 +23,9 @@ export default function Icon() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontSize: 22,
-        fontWeight: 800,
-        color: '#E5B547',
-        fontFamily: 'system-ui, sans-serif',
       }}
     >
-      N
+      <img src={dataUrl} width={28} height={28} alt="" />
     </div>,
     { ...size },
   );

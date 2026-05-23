@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/common/logo';
 import { cn } from '@/lib/utils';
 import { useModeStore } from '@/stores/mode-store';
 import { signInAction, signUpAction } from '@/lib/auth/actions';
@@ -83,8 +84,8 @@ export default function ConnexionPage() {
       transition={{ duration: 0.3, ease: 'easeOut' }}
       className="w-full max-w-md px-4"
     >
-      <div className="mb-10 text-center">
-        <span className="text-accent-gold text-4xl font-bold">NAKAMA</span>
+      <div className="mb-10 flex justify-center">
+        <Logo size="xl" priority />
       </div>
 
       <div className="border-border bg-surface mb-8 flex overflow-hidden rounded-lg border">

@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/common/logo';
 import { PillButton } from '@/components/common/pill-button';
 import { ProgressBar } from '@/components/sportif/onboarding/progress-bar';
 import { StepWrapper } from '@/components/sportif/onboarding/step-wrapper';
@@ -150,9 +151,8 @@ export default function InscriptionSportifPage() {
 
   return (
     <div className="w-full max-w-lg px-4">
-      {/* Logo */}
-      <div className="mb-6 text-center">
-        <span className="text-accent-gold text-2xl font-bold">NAKAMA</span>
+      <div className="mb-6 flex justify-center">
+        <Logo size="lg" priority />
       </div>
 
       {/* Barre de progression */}

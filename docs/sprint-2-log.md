@@ -1,0 +1,20 @@
+# Sprint 2 — Journal d'exécution
+
+Une ligne par chantier livré. Format :
+`[chantier_id] [timestamp ISO] [commit_sha] [preview_url] STATUS`
+
+## Jalon 1 — feat/s2-j1-bugs-audit
+
+Chantiers déjà commités sur la branche avant cette context window
+(voir git log pour les SHA exacts) :
+
+- C2 — `fix(mobile): formatPrice NBSP + FAB/ModeSwitcher au-dessus du bottom nav` — 98ca725 — DONE
+- C4 — `feat(layout): nav desktop inline a md+ pour sportif et pro` — 17ca723 — DONE
+- C5 — `fix(fiche-pro): pt-8 compensation bandeau demo` — 7078a6b — DONE
+- C6 — `feat(accueil): HeroSearchBar preponderante (2 champs + pills populaires)` — fa47555 — DONE
+- C6 — `feat(accueil): toggle Suggestions/Proximite mobile + Comment ca marche` — ab4077b — DONE
+- C7 — `feat(pro): planning dense pour pros[4] + SeanceDetailDialog clic seance` — 1d60302 — DONE
+- C9 — `docs(audit): completion Sprint 1 - 24 complets, 3 partiels (legaux), 1 non livre (messagerie pro)` — 6c42b30 — DONE
+- C10 — `test(matching): vitest + 14 tests (100% lignes, 87.5% branches) + centralisation helpers` — 75e7401 — DONE
+
+Restent à livrer sur le J1 : C1 (logo), C3 (bottom nav messages), C8 (erreur serveur pro).

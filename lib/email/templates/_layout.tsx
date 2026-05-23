@@ -55,25 +55,12 @@ export function EmailLayout({
         >
           <Section style={{ marginBottom: 24 }}>
             <Img
-              src={`${clientConfig().NEXT_PUBLIC_APP_URL}/logos/nakama-symbol.svg`}
+              src={`${clientConfig().NEXT_PUBLIC_APP_URL}/logos/nakama-primaire.svg`}
               alt="Nakama"
-              width={28}
-              height={28}
-              style={{ display: 'inline-block', verticalAlign: 'middle' }}
+              width={36}
+              height={36}
+              style={{ display: 'block' }}
             />
-            <Text
-              style={{
-                display: 'inline-block',
-                marginLeft: 10,
-                color: COLORS.gold,
-                fontSize: 16,
-                fontWeight: 700,
-                letterSpacing: '0.04em',
-                verticalAlign: 'middle',
-              }}
-            >
-              NAKAMA
-            </Text>
           </Section>
 
           {children}
