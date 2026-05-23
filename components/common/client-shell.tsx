@@ -7,6 +7,16 @@ const ModeSwitcher = dynamic(
   { ssr: false },
 );
 
+const SplashScreen = dynamic(
+  () => import('./splash-screen').then((m) => m.SplashScreen),
+  { ssr: false },
+);
+
 export function ClientShell() {
-  return <ModeSwitcher />;
+  return (
+    <>
+      <SplashScreen />
+      <ModeSwitcher />
+    </>
+  );
 }

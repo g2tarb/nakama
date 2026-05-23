@@ -20,8 +20,16 @@ import { motion } from 'framer-motion';
 
 import { cn, getSpecialiteLabel } from '@/lib/utils';
 import { Logo } from '@/components/common/logo';
-import { useUserStore } from '@/stores/user-store';
-import { pros } from '@/lib/mock-data';
+
+export type LayoutProInfo = {
+  prenom: string;
+  nom: string;
+  specialite: string;
+  photoUrl: string | null;
+};
+
+const FALLBACK_PHOTO =
+  'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&h=400&fit=crop&q=80';
 
 type SidebarItem = {
   href: string;
@@ -34,7 +42,7 @@ const SIDEBAR_ITEMS: ReadonlyArray<SidebarItem> = [
   { href: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
   { href: '/agenda', label: 'Agenda', icon: Calendar },
   { href: '/clients', label: 'Mes athlètes', icon: Users },
-  { href: '/messages', label: 'Messages', icon: MessageCircle, badge: 3 },
+  { href: '/messages', label: 'Messages', icon: MessageCircle },
   { href: '/cartes-services', label: 'Cartes de service', icon: CreditCard },
   { href: '/revenus', label: 'Revenus', icon: TrendingUp },
   { href: '/parametres', label: 'Réglages', icon: Settings },
@@ -44,7 +52,7 @@ const MOBILE_NAV: ReadonlyArray<{ href: string; label: string; icon: LucideIcon 
   { href: '/dashboard', label: 'Bord', icon: Home },
   { href: '/agenda', label: 'Agenda', icon: Calendar },
   { href: '/clients', label: 'Athlètes', icon: Users },
-  { href: '/cartes-services', label: 'Cartes', icon: CreditCard },
+  { href: '/messages', label: 'Messages', icon: MessageCircle },
   { href: '/revenus', label: 'Revenus', icon: TrendingUp },
 ];
 
@@ -52,15 +60,25 @@ const DESKTOP_NAV: ReadonlyArray<{ href: string; label: string }> = [
   { href: '/dashboard', label: 'Bord' },
   { href: '/agenda', label: 'Agenda' },
   { href: '/clients', label: 'Athlètes' },
-  { href: '/cartes-services', label: 'Cartes' },
+  { href: '/messages', label: 'Messages' },
   { href: '/revenus', label: 'Revenus' },
 ];
 
-export function ProLayoutShell({ children }: { children: React.ReactNode }) {
+export function ProLayoutShell({
+  children,
+  pro,
+  unreadCount = 0,
+}: {
+  children: React.ReactNode;
+  pro: LayoutProInfo | null;
+  unreadCount?: number;
+}) {
   const pathname = usePathname();
-  const pro = useUserStore((s) => s.pro) ?? pros[4]!;
 
-  const specLabel = getSpecialiteLabel(pro.specialite);
+  const specLabel = pro ? getSpecialiteLabel(pro.specialite as never) : 'Pro';
+  const photoSrc = pro?.photoUrl ?? FALLBACK_PHOTO;
+  const prenom = pro?.prenom ?? 'Toi';
+  const nom = pro?.nom ?? '';
 
   const activeMobileHref = MOBILE_NAV.find(
     ({ href }) => pathname === href || (pathname?.startsWith(`${href}/`) ?? false),
@@ -86,9 +104,10 @@ export function ProLayoutShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4">
-          {SIDEBAR_ITEMS.map(({ href, label, icon: Icon, badge }) => {
+          {SIDEBAR_ITEMS.map(({ href, label, icon: Icon }) => {
             const isActive =
               pathname === href || (pathname?.startsWith(`${href}/`) ?? false);
+            const showMsgBadge = href === '/messages' && unreadCount > 0;
             return (
               <Link
                 key={href}
@@ -112,9 +131,9 @@ export function ProLayoutShell({ children }: { children: React.ReactNode }) {
                 )}
                 <Icon size={17} className="relative z-10" strokeWidth={1.75} />
                 <span className="relative z-10 flex-1">{label}</span>
-                {badge !== undefined && (
-                  <span className="bg-accent-gold relative z-10 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold text-[var(--color-background)]">
-                    {badge}
+                {showMsgBadge && (
+                  <span className="bg-danger relative z-10 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[10px] font-bold text-white tabular-nums">
+                    {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
               </Link>
@@ -129,8 +148,8 @@ export function ProLayoutShell({ children }: { children: React.ReactNode }) {
           >
             <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full">
               <Image
-                src={pro.photo}
-                alt={pro.prenom}
+                src={photoSrc}
+                alt={prenom}
                 fill
                 sizes="32px"
                 className="object-cover"
@@ -138,7 +157,7 @@ export function ProLayoutShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-text-primary truncate text-[13px] font-semibold">
-                {pro.prenom} {pro.nom}
+                {prenom} {nom}
               </div>
               <div className="text-text-tertiary truncate text-[11px]">{specLabel}</div>
             </div>
@@ -187,17 +206,13 @@ export function ProLayoutShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
           <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <button
-              type="button"
-              aria-label="Notifications"
+            <Link
+              href="/dashboard"
+              aria-label="Demandes en attente"
               className="text-text-secondary hover:text-text-primary hover:bg-card relative flex h-9 w-9 items-center justify-center rounded-full transition-colors"
             >
               <Bell size={17} />
-              <span
-                aria-hidden="true"
-                className="bg-accent-gold ring-background absolute top-2 right-2 h-1.5 w-1.5 rounded-full ring-2"
-              />
-            </button>
+            </Link>
             <Link
               href="/parametres"
               aria-label="Mon profil"
@@ -221,6 +236,7 @@ export function ProLayoutShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex h-20 max-w-[480px] items-stretch px-2">
           {MOBILE_NAV.map(({ href, label, icon: Icon }) => {
             const isActive = href === activeMobileHref;
+            const showBadge = href === '/messages' && unreadCount > 0;
             return (
               <Link
                 key={href}
@@ -240,11 +256,18 @@ export function ProLayoutShell({ children }: { children: React.ReactNode }) {
                   animate={isActive ? { y: -1, scale: 1.05 } : { y: 0, scale: 1 }}
                   transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                   className={cn(
-                    'flex flex-col items-center gap-0.5 transition-colors',
+                    'relative flex flex-col items-center gap-0.5 transition-colors',
                     isActive ? 'text-accent-gold' : 'text-text-tertiary',
                   )}
                 >
-                  <Icon size={22} strokeWidth={isActive ? 2 : 1.75} />
+                  <span className="relative">
+                    <Icon size={22} strokeWidth={isActive ? 2 : 1.75} />
+                    {showBadge && (
+                      <span className="bg-danger ring-background absolute -top-1 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-bold text-white tabular-nums ring-2">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
+                  </span>
                   <span className="text-[11px] font-medium">{label}</span>
                 </motion.span>
               </Link>

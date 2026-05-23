@@ -127,6 +127,14 @@ export default function InscriptionProPage() {
       tarifMin: parsed.data.premiereCarte.tarifHeure,
       tarifMax: parsed.data.premiereCarte.tarifHeure,
       vibe: parsed.data.vibe,
+      premiereCarte: {
+        nom: parsed.data.premiereCarte.nom,
+        sport: parsed.data.premiereCarte.sport,
+        description: parsed.data.premiereCarte.description,
+        tarifHeure: parsed.data.premiereCarte.tarifHeure,
+        dureeMinutes: parsed.data.premiereCarte.dureeMinutes,
+        format: parsed.data.premiereCarte.format,
+      },
     });
 
     if (!r.ok) {

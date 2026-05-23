@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
 import { getCurrentUser, isAuthConfigured } from '@/lib/auth/session';
+import { countUnreadMessagesForUser } from '@/lib/queries/conversations';
 import { SportifLayoutShell } from './_layout-shell';
 
 export const metadata: Metadata = {
@@ -13,12 +14,14 @@ export default async function SportifLayout({ children }: { children: React.Reac
   // suffisait à faire crasher clientConfig()), on bypass le guard pour que la
   // démo mock continue de tourner.
   if (!isAuthConfigured()) {
-    return <SportifLayoutShell>{children}</SportifLayoutShell>;
+    return <SportifLayoutShell unreadCount={0}>{children}</SportifLayoutShell>;
   }
 
   const user = await getCurrentUser();
   if (!user) redirect('/connexion');
   if (user.role && user.role !== 'sportif') redirect('/dashboard');
 
-  return <SportifLayoutShell>{children}</SportifLayoutShell>;
+  const unreadCount = await countUnreadMessagesForUser(user.id).catch(() => 0);
+
+  return <SportifLayoutShell unreadCount={unreadCount}>{children}</SportifLayoutShell>;
 }

@@ -1,119 +1,72 @@
-'use client';
+import { redirect } from 'next/navigation';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 
-import Image from 'next/image';
-import { ChevronRight, Star } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { format, parseISO } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { getCurrentUser } from '@/lib/auth/session';
+import { db } from '@/lib/db/client';
+import { seances, proProfiles, sportifProfiles } from '@/lib/db/schema';
+import { listAvisBySportif } from '@/lib/queries/avis';
 
-import { containerVariants, itemVariants } from '@/lib/animations';
-import { cn } from '@/lib/utils';
-import { seances, pros, defaultSportif } from '@/lib/mock-data';
-import { useUserStore } from '@/stores/user-store';
-import { RESSENTI_EMOJIS } from '@/lib/constants';
+import HistoriquePage, { type HistoriqueItem } from './_historique-client';
 
-export default function HistoriquePage() {
-  const sportif = useUserStore((s) => s.sportif) ?? defaultSportif;
+export default async function HistoriqueServerPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect('/connexion');
+  if (user.role !== 'sportif') redirect('/dashboard');
 
-  // Toutes les séances du sportif statut=terminee, triées récentes en haut
-  const items = seances
-    .filter((s) => s.statut === 'terminee')
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 12);
+  // Prénom du sportif pour l'header
+  const [profile] = await db
+    .select({ prenom: sportifProfiles.prenom })
+    .from(sportifProfiles)
+    .where(eq(sportifProfiles.id, user.id))
+    .limit(1);
 
-  return (
-    <motion.div
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-      className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px]"
-    >
-      <motion.header variants={itemVariants} className="mb-5">
-        <span className="nk-eyebrow">{sportif.prenom}</span>
-        <h1 className="nk-h1 text-text-primary mt-1.5 tracking-[-0.02em]">Historique</h1>
-        <p className="text-text-secondary mt-1 text-sm">
-          {items.length} séance{items.length > 1 ? 's' : ''} terminée
-          {items.length > 1 ? 's' : ''}
-        </p>
-      </motion.header>
+  const rows = await db
+    .select()
+    .from(seances)
+    .where(and(eq(seances.sportifId, user.id), eq(seances.statut, 'terminee')))
+    .orderBy(desc(seances.dateDebut))
+    .limit(50);
 
-      {items.length === 0 ? (
-        <p className="text-text-tertiary py-12 text-center text-sm">
-          Pas encore de séance terminée. Commence ton parcours.
-        </p>
-      ) : (
-        <ul className="flex flex-col gap-2.5">
-          {items.map((seance) => {
-            const pro = pros.find((p) => p.id === seance.proId);
-            const start = parseISO(seance.date);
-            const ressenti = seance.ressentiClient
-              ? RESSENTI_EMOJIS[seance.ressentiClient as 1 | 2 | 3 | 4]
-              : null;
-            return (
-              <motion.li
-                key={seance.id}
-                variants={itemVariants}
-                className="bg-card border-border/40 hover:bg-surface-elevated rounded-xl border p-4 transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  {pro && (
-                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
-                      <Image
-                        src={pro.photo}
-                        alt={pro.prenom}
-                        fill
-                        sizes="44px"
-                        className="object-cover"
-                      />
-                    </div>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <div className="text-accent-gold text-[11px] font-semibold tracking-[0.06em] uppercase">
-                      {format(start, 'EEE d MMM', { locale: fr })}
-                    </div>
-                    <div className="text-text-primary text-sm font-medium">
-                      {pro ? `${pro.prenom} ${pro.nom}` : 'Pro inconnu'}
-                    </div>
-                    <div className="text-text-tertiary text-xs">
-                      {seance.dureeMinutes} min · {seance.lieu}
-                    </div>
-                  </div>
-                  {ressenti && (
-                    <span
-                      className="text-[24px]"
-                      title={`Ressenti : ${ressenti}`}
-                      aria-label="ressenti"
-                    >
-                      {ressenti}
-                    </span>
-                  )}
-                  <ChevronRight size={16} className="text-text-tertiary" />
-                </div>
+  if (rows.length === 0) {
+    return <HistoriquePage prenom={profile?.prenom ?? 'Toi'} items={[]} />;
+  }
 
-                {seance.compteRenduCoach && (
-                  <p
-                    className={cn(
-                      'border-border/40 text-text-secondary mt-3 border-t pt-3 text-[13px] leading-relaxed italic',
-                    )}
-                  >
-                    « {seance.compteRenduCoach} »
-                  </p>
-                )}
+  const proIds = Array.from(new Set(rows.map((r) => r.proId)));
+  const [prosRows, avisRows] = await Promise.all([
+    db
+      .select({
+        id: proProfiles.id,
+        prenom: proProfiles.prenom,
+        nom: proProfiles.nom,
+        photoUrl: proProfiles.photoUrl,
+      })
+      .from(proProfiles)
+      .where(inArray(proProfiles.id, proIds)),
+    listAvisBySportif(user.id),
+  ]);
 
-                {!seance.ressentiClient && (
-                  <button
-                    type="button"
-                    className="border-accent-muted text-accent-gold hover:bg-accent-gold-wash mt-3 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12px] font-medium transition-colors"
-                  >
-                    <Star size={12} />
-                    Donner un avis
-                  </button>
-                )}
-              </motion.li>
-            );
-          })}
-        </ul>
-      )}
-    </motion.div>
-  );
+  const proMap = new Map(prosRows.map((p) => [p.id, p]));
+  const avisSeanceIds = new Set(avisRows.map((a) => a.seanceId));
+
+  const items: HistoriqueItem[] = rows.map((r) => {
+    const pro = proMap.get(r.proId);
+    return {
+      id: r.id,
+      proId: r.proId,
+      proPrenom: pro?.prenom ?? 'Pro',
+      proNom: pro?.nom ?? '',
+      proPhotoUrl: pro?.photoUrl ?? null,
+      dateISO: r.dateDebut.toISOString(),
+      dureeMinutes: r.dureeMinutes,
+      lieu: r.lieu,
+      ressentiClient:
+        r.ressentiClient && r.ressentiClient >= 1 && r.ressentiClient <= 4
+          ? (r.ressentiClient as 1 | 2 | 3 | 4)
+          : null,
+      compteRenduCoach: r.compteRenduCoach,
+      hasAvis: avisSeanceIds.has(r.id),
+    };
+  });
+
+  return <HistoriquePage prenom={profile?.prenom ?? 'Toi'} items={items} />;
 }

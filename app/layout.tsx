@@ -4,6 +4,7 @@ import './globals.css';
 
 import { ClientShell } from '@/components/common/client-shell';
 import { DemoBanner } from '@/components/common/demo-banner';
+import { ToastProvider } from '@/components/common/toast';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -118,9 +119,11 @@ export default function RootLayout({
         />
       </head>
       <body className="flex min-h-full flex-col">
-        <DemoBanner />
-        {children}
-        <ClientShell />
+        <ToastProvider>
+          <DemoBanner />
+          {children}
+          <ClientShell />
+        </ToastProvider>
       </body>
     </html>
   );

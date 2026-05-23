@@ -7,10 +7,18 @@ import { motion } from 'framer-motion';
 
 import { containerVariants, itemVariants } from '@/lib/animations';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/components/common/toast';
+import { useHaptic } from '@/hooks/use-haptic';
 
 type ToggleKey = 'pushRdv' | 'pushMatch' | 'emailRappel' | 'emailNewsletter';
 
 export default function ParametresSportifPage() {
+  const toast = useToast();
+  const haptic = useHaptic();
+  const handleSoon = (label: string) => {
+    haptic('tap');
+    toast(`${label} : disponible bientôt`, 'info');
+  };
   const [toggles, setToggles] = useState<Record<ToggleKey, boolean>>({
     pushRdv: true,
     pushMatch: true,
@@ -79,6 +87,7 @@ export default function ParametresSportifPage() {
       <Section title="Données personnelles (RGPD)" icon={Download}>
         <button
           type="button"
+          onClick={() => handleSoon('Export RGPD')}
           className="bg-card border-border/40 hover:bg-surface-elevated flex w-full items-center gap-3 rounded-xl border p-4 transition-colors"
         >
           <span
@@ -101,6 +110,7 @@ export default function ParametresSportifPage() {
 
         <button
           type="button"
+          onClick={() => handleSoon('Suppression de compte')}
           className="border-danger/30 bg-danger/5 hover:bg-danger/15 mt-2 flex w-full items-center gap-3 rounded-xl border p-4 transition-colors active:translate-y-px"
         >
           <span

@@ -17,7 +17,13 @@ const NAV_ITEMS = [
   { href: '/profil', label: 'Profil', icon: User },
 ] as const;
 
-export function SportifLayoutShell({ children }: { children: React.ReactNode }) {
+export function SportifLayoutShell({
+  children,
+  unreadCount = 0,
+}: {
+  children: React.ReactNode;
+  unreadCount?: number;
+}) {
   const pathname = usePathname();
   const activeIndex = NAV_ITEMS.findIndex(
     ({ href }) => pathname === href || (pathname?.startsWith(`${href}/`) ?? false),
@@ -63,17 +69,13 @@ export function SportifLayoutShell({ children }: { children: React.ReactNode }) 
             })}
           </nav>
           <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <button
-              type="button"
+            <Link
+              href="/notifications"
               aria-label="Notifications"
               className="text-text-secondary hover:text-text-primary hover:bg-surface relative flex h-9 w-9 items-center justify-center rounded-full transition-colors active:translate-y-px"
             >
               <Bell size={18} />
-              <span
-                aria-hidden="true"
-                className="bg-accent-gold ring-background absolute top-2 right-2 h-1.5 w-1.5 rounded-full ring-2"
-              />
-            </button>
+            </Link>
             <Link
               href="/profil"
               aria-label="Mon profil"
@@ -97,6 +99,7 @@ export function SportifLayoutShell({ children }: { children: React.ReactNode }) 
         <div className="mx-auto flex h-20 max-w-[480px] items-stretch px-2">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const isActive = href === activeTabHref;
+            const showBadge = href === '/messages' && unreadCount > 0;
             return (
               <Link
                 key={href}
@@ -123,11 +126,18 @@ export function SportifLayoutShell({ children }: { children: React.ReactNode }) 
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   className={cn(
-                    'flex flex-col items-center gap-0.5 transition-colors',
+                    'relative flex flex-col items-center gap-0.5 transition-colors',
                     isActive ? 'text-accent-gold' : 'text-text-tertiary',
                   )}
                 >
-                  <Icon size={22} strokeWidth={isActive ? 2 : 1.75} />
+                  <span className="relative">
+                    <Icon size={22} strokeWidth={isActive ? 2 : 1.75} />
+                    {showBadge && (
+                      <span className="bg-danger ring-background absolute -top-1 -right-2 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[9px] font-bold text-white tabular-nums ring-2">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
+                  </span>
                   <span className="text-[11px] font-medium">{label}</span>
                 </motion.span>
               </Link>

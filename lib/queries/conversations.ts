@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, asc, desc, eq, or } from 'drizzle-orm';
+import { and, asc, desc, eq, ne, or, sql } from 'drizzle-orm';
 
 import { db } from '@/lib/db/client';
 import { conversations, messages } from '@/lib/db/schema';
@@ -61,6 +61,34 @@ export async function sendMessage(input: {
   return msg;
 }
 
+/**
+ * Compte les messages non lus dans toutes les conversations de l'utilisateur,
+ * en excluant ses propres messages.
+ */
+export async function countUnreadMessagesForUser(userId: string): Promise<number> {
+  // Sous-requête : ids des conversations dont l'user est membre
+  const userConvIds = db
+    .select({ id: conversations.id })
+    .from(conversations)
+    .where(or(eq(conversations.proId, userId), eq(conversations.sportifId, userId)));
+
+  const rows = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(messages)
+    .where(
+      and(
+        sql`${messages.conversationId} IN ${userConvIds}`,
+        eq(messages.lu, false),
+        ne(messages.authorId, userId),
+      ),
+    );
+  return Number(rows[0]?.count ?? 0);
+}
+
+/**
+ * Marque comme lus tous les messages de la conversation
+ * qui ne sont pas envoyés par `readerId` (l'utilisateur courant).
+ */
 export async function markMessagesAsRead(conversationId: string, readerId: string) {
   await db
     .update(messages)
@@ -69,8 +97,7 @@ export async function markMessagesAsRead(conversationId: string, readerId: strin
       and(
         eq(messages.conversationId, conversationId),
         eq(messages.lu, false),
-        // ne marque que les messages NON envoyés par moi
+        ne(messages.authorId, readerId),
       ),
     );
-  return readerId;
 }
