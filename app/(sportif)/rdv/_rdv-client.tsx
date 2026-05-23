@@ -138,7 +138,7 @@ export function RdvClient({ seances }: { seances: RdvSeance[] }) {
                   description="Trouve un coach qui te correspond et réserve ta première séance."
                   cta={{
                     label: 'Trouver mon coach',
-                    onClick: () => router.push('/recherche'),
+                    onClick: () => router.push('/accueil'),
                   }}
                 />
               ) : (
@@ -319,7 +319,7 @@ export function RdvClient({ seances }: { seances: RdvSeance[] }) {
 
         <button
           type="button"
-          onClick={() => router.push('/recherche')}
+          onClick={() => router.push('/accueil')}
           className="nk-fab"
           aria-label="Réserver une séance"
         >

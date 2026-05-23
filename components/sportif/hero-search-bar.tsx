@@ -28,7 +28,7 @@ export function HeroSearchBar({ prenom }: { prenom: string }) {
     if (sport) params.set('sport', sport);
     if (ville.trim()) params.set('ville', ville.trim());
     const qs = params.toString();
-    router.push(qs ? `/recherche?${qs}` : '/recherche');
+    router.push(qs ? `/accueil?${qs}` : '/accueil');
   };
 
   return (

@@ -75,7 +75,7 @@ export default function HistoriquePage({
             icon={History}
             title="Aucune séance terminée"
             description="Ton historique apparaîtra ici une fois tes premières séances effectuées."
-            cta={{ label: 'Réserver maintenant', href: '/recherche' }}
+            cta={{ label: 'Réserver maintenant', href: '/accueil' }}
           />
         ) : (
           <ul className="flex flex-col gap-2.5">

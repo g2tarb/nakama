@@ -10,7 +10,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: [
           '/accueil',
-          '/recherche',
           '/pros/',
           '/rdv',
           '/profil',

@@ -97,7 +97,7 @@ export function HeroSearchBar() {
     params.set('sport', selectedSport);
     if (date) params.set('date', date);
     if (ville) params.set('ville', ville);
-    router.push(`/recherche?${params.toString()}`);
+    router.push(`/accueil?${params.toString()}`);
   }
 
   return (
