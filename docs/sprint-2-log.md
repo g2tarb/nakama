@@ -23,4 +23,17 @@ Commits ajoutés dans cette session :
 - C3 — 2026-05-23 — `fix(nav): préserve la bottom nav sur messages détail pour le sportif` — a8aae86 — preview idem — DONE (pro hors scope, /messages pro pas encore livré)
 - C8 — 2026-05-23 — `fix(pro): isAuthConfigured() couvre tous les env vars publics requis` — b2548a3 — preview idem — DONE (hypothèse env vars partiels Vercel + logging structuré en safety net dans global-error + nouveau app/error.tsx)
 
-Jalon 1 complet. URL preview à récupérer dans le dashboard Vercel (branche `feat/s2-j1-bugs-audit`).
+Jalon 1 complet, validé par Erwin le 2026-05-23.
+
+## Jalon 2 — `feat/s2-j1-bugs-audit` (merge main d'abord, puis C6)
+
+- Merge — 2026-05-23 — `Merge remote-tracking branch 'origin/main' into feat/s2-j1-bugs-audit` — 3e8f5e3 — rattrape les 21 commits de main parallèles (real-data, pro-nav messages, splash NAKAMA, FloatingBubbles, messages/ déplacé hors route group, etc.). Résolution de 5 conflits :
+  - `/messages/[id]` côté sportif supprimé (main a déplacé vers `app/messages/[id]`)
+  - connexion : pris la version main (NAKAMA letters animées + FloatingBubbles)
+  - sportif/pro layouts : merge `isAuthConfigured` + `countUnreadMessagesForUser` + `unreadCount`
+  - pro layout shell : merge Logo + `LayoutProInfo` + `FALLBACK_PHOTO`
+- C6 — 2026-05-23 — `refacto(ux): fusionne la recherche dans /accueil et drop /recherche (C6)` — 31d1900 — `/recherche` supprimé (redirect 308 → `/accueil`), `/accueil` héberge HeroSearchBar + ResultsSection (carrousels filtrés + BottomSheet filtres) ou CurationSection (NextSession + curation + Comment ça marche) selon URL params. Bottom nav passe à 4 items.
+
+## Jalon 3 — déjà sur la branche
+
+C7 (commit 1d60302 `feat(pro): planning dense pour pros[4] + SeanceDetailDialog`) et C10 (commit 75e7401 `test(matching): vitest + 14 tests + centralisation helpers`) étaient déjà sur la branche avant la session. Pas de travail additionnel J3 à ce stade — c'est ce qui sera review en deuxième passe si besoin.
