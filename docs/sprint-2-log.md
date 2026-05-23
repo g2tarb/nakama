@@ -17,4 +17,8 @@ Chantiers déjà commités sur la branche avant cette context window
 - C9 — `docs(audit): completion Sprint 1 - 24 complets, 3 partiels (legaux), 1 non livre (messagerie pro)` — 6c42b30 — DONE
 - C10 — `test(matching): vitest + 14 tests (100% lignes, 87.5% branches) + centralisation helpers` — 75e7401 — DONE
 
-Restent à livrer sur le J1 : C1 (logo), C3 (bottom nav messages), C8 (erreur serveur pro).
+Commits ajoutés dans cette session :
+
+- C1 — 2026-05-23 — `feat(brand): intègre le logo officiel Nakama sur toutes les surfaces` — 103af2f — preview Vercel à récupérer depuis le dashboard `g2tarb/nakama` (branche `feat/s2-j1-bugs-audit`) — DONE
+
+Restent à livrer sur le J1 : C3 (bottom nav messages), C8 (erreur serveur pro).
