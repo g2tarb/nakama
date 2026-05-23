@@ -1,6 +1,6 @@
-import Image from 'next/image';
 import Link from 'next/link';
 
+import { Logo } from '@/components/common/logo';
 import { Button } from '@/components/ui/button';
 import { CrossCtaPro } from '@/components/public/cross-cta-pro';
 import { FeatureMockup } from '@/components/public/feature-mockup';
@@ -13,17 +13,8 @@ export default function LandingPage() {
     <div className="flex min-h-screen flex-col">
       <header className="border-border bg-background/80 sticky top-0 z-50 border-b backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 md:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <Image
-              src="/logos/nakama-symbol.svg"
-              alt=""
-              width={26}
-              height={26}
-              priority
-            />
-            <span className="text-accent-gold text-[17px] font-bold tracking-[0.04em]">
-              NAKAMA
-            </span>
+          <Link href="/" className="flex items-center" aria-label="Nakama, accueil">
+            <Logo size="md" priority />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
             <a

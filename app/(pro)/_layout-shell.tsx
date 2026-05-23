@@ -19,6 +19,7 @@ import type { LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { cn, getSpecialiteLabel } from '@/lib/utils';
+import { Logo } from '@/components/common/logo';
 
 export type LayoutProInfo = {
   prenom: string;
@@ -90,10 +91,13 @@ export function ProLayoutShell({
         style={{ background: 'var(--color-sidebar)' }}
       >
         <div className="border-border/60 flex items-center gap-2.5 border-b px-5 py-5">
-          <Image src="/logos/nakama-symbol.svg" alt="" width={22} height={22} priority />
-          <span className="text-accent-gold text-[14px] font-bold tracking-[0.04em]">
-            NAKAMA
-          </span>
+          <Link
+            href="/dashboard"
+            aria-label="Tableau de bord"
+            className="flex items-center"
+          >
+            <Logo size="md" priority />
+          </Link>
           <span className="text-text-tertiary ml-auto text-[10px] font-semibold tracking-[0.08em] uppercase">
             Pro
           </span>
@@ -165,16 +169,10 @@ export function ProLayoutShell({
         <header className="border-border/60 bg-background/85 sticky top-0 z-40 flex h-14 items-center gap-6 border-b px-4 backdrop-blur-md lg:hidden">
           <Link
             href="/dashboard"
-            className="text-accent-gold flex items-center gap-2 text-lg font-bold tracking-[0.04em]"
+            aria-label="Tableau de bord"
+            className="flex items-center"
           >
-            <Image
-              src="/logos/nakama-symbol.svg"
-              alt=""
-              width={22}
-              height={22}
-              priority
-            />
-            NAKAMA
+            <Logo size="md" priority />
           </Link>
           <nav
             className="hidden flex-1 items-center justify-center gap-6 md:flex"

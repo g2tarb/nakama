@@ -13,7 +13,7 @@ export default function SuiviPage() {
         icon={TrendingUp}
         title="Pas encore de données"
         description="Ton suivi (poids, charge, ressentis) apparaîtra ici après quelques séances avec ton coach."
-        cta={{ label: 'Trouver mon coach', href: '/recherche' }}
+        cta={{ label: 'Trouver mon coach', href: '/accueil' }}
       />
     </div>
   );

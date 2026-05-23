@@ -8,7 +8,7 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('nk-skeleton rounded-md', className)} aria-hidden="true" />;
 }
 
-/* Skeleton ProArticleCard pour /recherche pendant le chargement DB */
+/* Skeleton ProArticleCard pour /accueil pendant le chargement DB */
 export function ProArticleCardSkeleton() {
   return (
     <article

@@ -2,15 +2,15 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, Calendar, Home, MessageCircle, Search, User } from 'lucide-react';
+import { Bell, Calendar, Home, MessageCircle, User } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { cn } from '@/lib/utils';
+import { Logo } from '@/components/common/logo';
 import { PageTransition } from '@/components/common/page-transition';
 
 const NAV_ITEMS = [
   { href: '/accueil', label: 'Accueil', icon: Home },
-  { href: '/recherche', label: 'Recherche', icon: Search },
   { href: '/rdv', label: 'RDV', icon: Calendar },
   { href: '/messages', label: 'Messages', icon: MessageCircle },
   { href: '/profil', label: 'Profil', icon: User },
@@ -33,11 +33,8 @@ export function SportifLayoutShell({
     <div className="flex min-h-screen flex-col">
       <header className="border-border bg-background/80 sticky top-0 z-40 h-14 border-b backdrop-blur-md">
         <div className="mx-auto flex h-full max-w-[480px] items-center gap-6 px-4 md:max-w-[1080px]">
-          <Link
-            href="/accueil"
-            className="text-accent-gold text-lg font-bold tracking-[0.04em]"
-          >
-            NAKAMA
+          <Link href="/accueil" aria-label="Accueil Nakama" className="flex items-center">
+            <Logo size="md" priority />
           </Link>
           <nav
             className="hidden flex-1 items-center justify-center gap-7 md:flex"
@@ -93,7 +90,7 @@ export function SportifLayoutShell({
         </div>
       </header>
 
-      <main className="flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <main className="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
         <PageTransition>{children}</PageTransition>
       </main>
 

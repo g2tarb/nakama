@@ -16,7 +16,7 @@ export function EmptyConversations({ role }: { role: 'sportif' | 'pro' | null })
           : 'Réserve avec un coach et la conversation s’ouvrira automatiquement.'
       }
       cta={
-        role === 'sportif' ? { label: 'Trouver un coach', href: '/recherche' } : undefined
+        role === 'sportif' ? { label: 'Trouver un coach', href: '/accueil' } : undefined
       }
     />
   );

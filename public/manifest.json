@@ -12,14 +12,20 @@
   "categories": ["sports", "lifestyle", "health"],
   "icons": [
     {
-      "src": "/logos/nakama-symbol.svg",
+      "src": "/logos/nakama-primaire.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     },
     {
       "src": "/icon",
-      "sizes": "512x512",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-icon",
+      "sizes": "180x180",
       "type": "image/png",
       "purpose": "any maskable"
     }

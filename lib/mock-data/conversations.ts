@@ -456,4 +456,119 @@ export const conversations: Conversation[] = [
       },
     ],
   },
+  {
+    id: 'conv-016',
+    participants: ['pro-005', 'sportif-008'],
+    dernierMessage: '2026-05-22T18:30:00',
+    nonLusPro: 1,
+    nonLusSportif: 0,
+    messages: [
+      {
+        id: 'msg-042',
+        auteurId: 'sportif-008',
+        contenu:
+          'Julie, j’ai testé le protocole de mobilité hanche ce matin avant la séance. J’ai gagné 5 cm au squat profond, c’est dingue !',
+        date: '2026-05-20T08:30:00',
+        lu: true,
+      },
+      {
+        id: 'msg-043',
+        auteurId: 'pro-005',
+        contenu:
+          'Excellente nouvelle Sophie ! On continue ce protocole tous les matins, c’est la clé. Pour mercredi on attaque la phase 2.',
+        date: '2026-05-20T19:00:00',
+        lu: true,
+      },
+      {
+        id: 'msg-044',
+        auteurId: 'sportif-008',
+        contenu:
+          'Top. Petite question : tu penses qu’on peut envisager un cycle compétition d’ici 3 mois ?',
+        date: '2026-05-22T17:00:00',
+        lu: true,
+      },
+      {
+        id: 'msg-045',
+        auteurId: 'sportif-008',
+        contenu:
+          'Et est-ce que je peux décaler la séance de samedi à 11h au lieu de 9h ? J’ai une visite médicale.',
+        date: '2026-05-22T18:30:00',
+        lu: false,
+      },
+    ],
+  },
+  {
+    id: 'conv-017',
+    participants: ['pro-005', 'sportif-010'],
+    dernierMessage: '2026-05-21T12:15:00',
+    nonLusPro: 0,
+    nonLusSportif: 2,
+    messages: [
+      {
+        id: 'msg-046',
+        auteurId: 'sportif-010',
+        contenu:
+          'Salut Julie, je suis Emma. Je viens de booker ma séance découverte pour jeudi 17h. C’est ma toute première fois en salle, je stresse un peu :)',
+        date: '2026-05-19T22:00:00',
+        lu: true,
+      },
+      {
+        id: 'msg-047',
+        auteurId: 'pro-005',
+        contenu:
+          'Bienvenue Emma ! Pas de stress, on commence par 10 minutes de discussion pour cerner ton objectif et tes ressentis. Apporte une tenue confortable et une bouteille d’eau.',
+        date: '2026-05-20T07:45:00',
+        lu: true,
+      },
+      {
+        id: 'msg-048',
+        auteurId: 'pro-005',
+        contenu:
+          'Si tu as 5 min, peux-tu remplir le mini-questionnaire bien-être que je t’ai envoyé par email ? Ça m’aide à préparer la séance.',
+        date: '2026-05-21T12:15:00',
+        lu: false,
+      },
+    ],
+  },
+  {
+    id: 'conv-018',
+    participants: ['pro-005', 'sportif-004'],
+    dernierMessage: '2026-05-22T21:10:00',
+    nonLusPro: 1,
+    nonLusSportif: 0,
+    messages: [
+      {
+        id: 'msg-049',
+        auteurId: 'pro-005',
+        contenu:
+          'Léa, vu tes données de la semaine : 4 séances, charge moyenne en hausse de 8 %, sommeil ok. On peut pousser un cran supplémentaire la semaine prochaine.',
+        date: '2026-05-21T20:30:00',
+        lu: true,
+      },
+      {
+        id: 'msg-050',
+        auteurId: 'sportif-004',
+        contenu:
+          'Carrément. J’ai encore de la marge sur le squat, on peut tenter du 5x5 à 80 % ?',
+        date: '2026-05-22T07:00:00',
+        lu: true,
+      },
+      {
+        id: 'msg-051',
+        auteurId: 'pro-005',
+        contenu:
+          'Yes, je te programme ça pour mardi. Lundi on garde du volume sur le tirage, c’est ton point faible.',
+        date: '2026-05-22T12:30:00',
+        lu: true,
+      },
+      {
+        id: 'msg-052',
+        auteurId: 'sportif-004',
+        contenu:
+          'OK reçu. Et j’ai mal au dos en bas droite depuis ce matin, rien d’alarmant mais je préfère te le signaler.',
+        date: '2026-05-22T21:10:00',
+        lu: false,
+      },
+    ],
+  },
 ];

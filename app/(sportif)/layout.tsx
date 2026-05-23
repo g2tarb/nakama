@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 
-import { getCurrentUser } from '@/lib/auth/session';
+import { getCurrentUser, isAuthConfigured } from '@/lib/auth/session';
 import { countUnreadMessagesForUser } from '@/lib/queries/conversations';
 import { SportifLayoutShell } from './_layout-shell';
 
@@ -10,7 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default async function SportifLayout({ children }: { children: React.ReactNode }) {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  // Si Supabase non complètement configuré (un seul env var public manquant
+  // suffisait à faire crasher clientConfig()), on bypass le guard pour que la
+  // démo mock continue de tourner.
+  if (!isAuthConfigured()) {
     return <SportifLayoutShell unreadCount={0}>{children}</SportifLayoutShell>;
   }
 

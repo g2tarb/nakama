@@ -13,7 +13,7 @@ export default function FavorisPage() {
         icon={Heart}
         title="Aucun favori"
         description="Ajoute des coachs à tes favoris depuis leur fiche pour les retrouver facilement."
-        cta={{ label: 'Découvrir les coachs', href: '/recherche' }}
+        cta={{ label: 'Découvrir les coachs', href: '/accueil' }}
       />
     </div>
   );

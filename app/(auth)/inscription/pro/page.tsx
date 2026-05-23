@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { Check, Plus, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { Logo } from '@/components/common/logo';
 import { PillButton } from '@/components/common/pill-button';
 import { ProgressBar } from '@/components/sportif/onboarding/progress-bar';
 import { StepWrapper } from '@/components/sportif/onboarding/step-wrapper';
@@ -183,9 +184,9 @@ export default function InscriptionProPage() {
 
   return (
     <div className="w-full max-w-lg px-4">
-      <div className="mb-6 text-center">
-        <span className="text-accent-gold text-2xl font-bold">NAKAMA</span>
-        <span className="bg-accent-gold/10 text-accent-gold ml-2 rounded-full px-2 py-0.5 text-xs font-medium">
+      <div className="mb-6 flex items-center justify-center gap-2">
+        <Logo size="lg" priority />
+        <span className="bg-accent-gold/10 text-accent-gold rounded-full px-2 py-0.5 text-xs font-medium">
           Pro
         </span>
       </div>

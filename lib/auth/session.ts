@@ -51,3 +51,19 @@ export async function requireRole(
   if (user.role !== role) throw new Error('FORBIDDEN');
   return user as SessionUser & { role: typeof role };
 }
+
+/**
+ * Renvoie `true` si tous les env vars publics requis par le client Supabase
+ * et `clientConfig()` sont définis. Les layouts (sportif/pro) appellent ce
+ * helper avant d'invoquer `getCurrentUser()` — sans ça, un seul var manquant
+ * (R2 ou APP_URL) faisait crasher la zod-validation et bubble jusqu'à
+ * global-error.tsx avec un "ERREUR SERVEUR" sur Vercel preview.
+ */
+export function isAuthConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
+    process.env.NEXT_PUBLIC_APP_URL &&
+    process.env.NEXT_PUBLIC_R2_PUBLIC_URL,
+  );
+}
