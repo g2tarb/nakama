@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { desc, eq, inArray } from 'drizzle-orm';
 
@@ -22,7 +21,7 @@ export default async function MessagesListPage() {
   const convs = await listConversationsForUser(user.id);
   if (convs.length === 0) {
     return (
-      <Shell role={user.role}>
+      <Shell>
         <EmptyConversations role={user.role} />
       </Shell>
     );
@@ -92,7 +91,7 @@ export default async function MessagesListPage() {
   const lastMsgMap = new Map(lastMsgs.map((x) => [x.convId, x.msg]));
 
   return (
-    <Shell role={user.role}>
+    <Shell>
       <ul className="flex flex-col">
         {convs.map((conv, index) => {
           // L'interlocuteur dépend du rôle du user courant
@@ -147,26 +146,10 @@ export default async function MessagesListPage() {
   );
 }
 
-function Shell({
-  role,
-  children,
-}: {
-  role: 'sportif' | 'pro' | null;
-  children: React.ReactNode;
-}) {
-  const backHref = role === 'pro' ? '/dashboard' : '/accueil';
+function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-[480px] px-4 pt-4 pb-8 md:max-w-[640px]">
-      <div className="mb-4 flex items-center gap-3">
-        <Link
-          href={backHref}
-          aria-label="Retour"
-          className="text-text-secondary hover:text-text-primary hover:bg-card -ml-1 flex h-9 w-9 items-center justify-center rounded-full transition-colors active:translate-y-px"
-        >
-          <ArrowLeft size={18} />
-        </Link>
-        <h1 className="nk-h1 text-text-primary tracking-[-0.02em]">Messages</h1>
-      </div>
+      <h1 className="nk-h1 text-text-primary mb-4 tracking-[-0.02em]">Messages</h1>
       {children}
     </div>
   );

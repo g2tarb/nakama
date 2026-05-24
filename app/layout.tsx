@@ -3,7 +3,6 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 
 import { ClientShell } from '@/components/common/client-shell';
-import { DemoBanner } from '@/components/common/demo-banner';
 import { ToastProvider } from '@/components/common/toast';
 
 const inter = Inter({
@@ -120,7 +119,6 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-full flex-col">
         <ToastProvider>
-          <DemoBanner />
           {children}
           <ClientShell />
         </ToastProvider>

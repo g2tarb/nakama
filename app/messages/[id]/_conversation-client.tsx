@@ -93,7 +93,7 @@ export function ConversationClient({
   const backHref = role === 'pro' ? '/messages' : '/messages';
 
   return (
-    <div className="flex h-[100dvh] flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <div className="border-border/60 bg-background/85 flex items-center gap-3 border-b px-4 py-3 backdrop-blur-md">
         <button
           type="button"
@@ -193,7 +193,7 @@ export function ConversationClient({
 
       <form
         onSubmit={handleSend}
-        className="border-border/60 bg-background/90 border-t px-4 py-3 backdrop-blur-md"
+        className="border-border/60 bg-background/90 border-t px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md"
       >
         <div className="flex items-center gap-2">
           <input
