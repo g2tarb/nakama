@@ -19,7 +19,7 @@ import {
   Zap,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { format, isAfter, parseISO } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 
@@ -29,7 +29,7 @@ import { ProCard } from '@/components/sportif/pro-card';
 import { ProArticleCard } from '@/components/sportif/pro-article-card';
 import { HeroSearchBar } from '@/components/sportif/hero-search-bar';
 import { useMatchedPros } from '@/hooks/use-matching';
-import { pros, seances } from '@/lib/mock-data';
+import { pros } from '@/lib/mock-data';
 import { SPORTS_DISPONIBLES, SPECIALITES } from '@/lib/constants';
 import { containerVariants, itemVariants } from '@/lib/animations';
 import { formatPricePerHour } from '@/lib/formatters';
@@ -69,9 +69,21 @@ const STEPS: Array<{ icon: LucideIcon; label: string; description: string }> = [
   },
 ];
 
+export type AccueilNextSeance = {
+  proId: string;
+  proPrenom: string;
+  proNom: string;
+  proSpecialite: string;
+  dateISO: string;
+  dureeMinutes: number;
+  statut: 'en_attente' | 'confirmee' | 'annulee' | 'terminee';
+};
+
 interface AccueilSportifPageProps {
   prenom: string;
   initialPros: Pro[];
+  featuredPros: Pro[];
+  nextSeance: AccueilNextSeance | null;
   scoreMap: Record<string, number>;
   initialSport: string;
   initialVille: string;
@@ -80,6 +92,8 @@ interface AccueilSportifPageProps {
 export default function AccueilSportifPage({
   prenom,
   initialPros,
+  featuredPros,
+  nextSeance,
   scoreMap,
   initialSport,
   initialVille,
@@ -101,59 +115,50 @@ export default function AccueilSportifPage({
           initialVille={urlVille}
         />
       ) : (
-        <CurationSection />
+        <CurationSection featuredPros={featuredPros} nextSeance={nextSeance} />
       )}
     </div>
   );
 }
 
-function CurationSection() {
+function CurationSection({
+  featuredPros,
+  nextSeance,
+}: {
+  featuredPros: Pro[];
+  nextSeance: AccueilNextSeance | null;
+}) {
   const router = useRouter();
-  const matchedPros = useMatchedPros();
   const tab = useAccueilStore((s) => s.tab);
   const setTab = useAccueilStore((s) => s.setTab);
 
-  const nextSeance = useMemo(() => {
-    const now = new Date();
-    return [...seances]
-      .filter(
-        (s) =>
-          (s.statut === 'confirmee' || s.statut === 'en_attente') &&
-          isAfter(parseISO(s.date), now),
-      )
-      .sort((a, b) => parseISO(a.date).getTime() - parseISO(b.date).getTime())[0];
-  }, []);
-
-  const nextSeancePro = nextSeance ? pros.find((p) => p.id === nextSeance.proId) : null;
+  // Fallback sur les mocks uniquement si la DB ne renvoie rien (démo offline)
+  const sourcePros = featuredPros.length > 0 ? featuredPros : pros;
 
   const prosProximite = useMemo(
-    () => [...pros].sort((a, b) => a.rayonKm - b.rayonKm).slice(0, 5),
-    [],
+    () => [...sourcePros].sort((a, b) => a.rayonKm - b.rayonKm).slice(0, 8),
+    [sourcePros],
   );
 
-  const suggestionsList = useMemo(() => {
-    const source =
-      matchedPros.length > 0
-        ? matchedPros.slice(0, 5)
-        : pros.slice(0, 5).map((p) => ({ proId: p.id, scoreTotal: pseudoScore(p.id) }));
-    return source
-      .map(({ proId, scoreTotal }) => {
-        const pro = pros.find((p) => p.id === proId);
-        return pro ? { pro, score: scoreTotal } : null;
-      })
-      .filter((x): x is { pro: Pro; score: number } => x !== null);
-  }, [matchedPros]);
+  const suggestionsList = useMemo(
+    () =>
+      sourcePros.slice(0, 8).map((pro) => ({
+        pro,
+        score: pseudoScore(pro.id),
+      })),
+    [sourcePros],
+  );
 
   return (
     <div className="mx-auto max-w-[480px] md:max-w-[640px]">
-      {nextSeance && nextSeancePro && (
+      {nextSeance && (
         <NextSessionCard
-          date={parseISO(nextSeance.date)}
+          date={parseISO(nextSeance.dateISO)}
           duration={nextSeance.dureeMinutes}
           status={nextSeance.statut}
-          proName={`${nextSeancePro.prenom} ${nextSeancePro.nom}`}
-          proInitials={`${nextSeancePro.prenom[0] ?? ''}${nextSeancePro.nom[0] ?? ''}`}
-          proSpec={nextSeancePro.specialite}
+          proName={`${nextSeance.proPrenom} ${nextSeance.proNom}`}
+          proInitials={`${nextSeance.proPrenom[0] ?? ''}${nextSeance.proNom[0] ?? ''}`}
+          proSpec={nextSeance.proSpecialite}
           onClick={() => router.push('/rdv')}
         />
       )}
