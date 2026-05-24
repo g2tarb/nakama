@@ -60,7 +60,7 @@ export default function FicheProClient({
     SPORTS_DISPONIBLES.find((s) => s.value === value)?.label ?? value;
 
   return (
-    <div className="pt-8 pb-40 md:pb-24">
+    <div className="pb-40 md:pb-24">
       <motion.section
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
