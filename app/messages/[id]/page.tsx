@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { and, eq, or } from 'drizzle-orm';
 
 import { getCurrentUser } from '@/lib/auth/session';
@@ -66,8 +67,12 @@ export default async function ConversationPage({
 
   const dbMessages = await listMessages(id);
 
-  // Marque comme lus les messages reçus dans cette conversation
+  // Marque comme lus les messages reçus dans cette conversation, puis invalide
+  // les caches de tous les layouts (Server + Router Cache client) : countUnread
+  // est lu dans 3 layouts (sportif, pro, messages) et doit refléter la nouvelle
+  // valeur sur la prochaine navigation vers /accueil, /dashboard, etc.
   await markMessagesAsRead(id, user.id).catch(() => null);
+  revalidatePath('/', 'layout');
   const initialMessages = dbMessages.map((m) => ({
     id: m.id,
     contenu: m.contenu,
