@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation';
 
 import { getCurrentUser, isAuthConfigured } from '@/lib/auth/session';
 import { getSportifProfile } from '@/lib/queries/sportif';
-import { searchPros } from '@/lib/queries/pros';
+import { searchPros, listFeaturedPros } from '@/lib/queries/pros';
+import { listSeancesForSportifWithPro } from '@/lib/queries/seances';
 import { dbProToUiPro } from '@/lib/queries/adapters';
 import { rankProsForSportif } from '@/lib/matching/server';
 import { geocodeToCoords } from '@/lib/mapbox/geocode';
@@ -34,6 +35,8 @@ export default async function AccueilServerPage({
       <AccueilSportifPage
         prenom="toi"
         initialPros={mockPros}
+        featuredPros={mockPros.slice(0, 10)}
+        nextSeance={null}
         scoreMap={{}}
         initialSport={sport}
         initialVille={ville}
@@ -48,13 +51,44 @@ export default async function AccueilServerPage({
   const profile = await getSportifProfile(user.id);
   const prenom = profile?.prenom ?? 'toi';
 
+  // Fetch pros vedettes (top par note) + prochaine séance du sportif
+  const [featuredDb, mesSeances] = await Promise.all([
+    listFeaturedPros(10).catch(() => []),
+    listSeancesForSportifWithPro(user.id).catch(() => []),
+  ]);
+  const featuredPros: Pro[] = featuredDb.map((p) => dbProToUiPro(p));
+
+  // Prochaine séance confirmée ou en attente à venir
+  const now = Date.now();
+  const upcomingSeance = mesSeances
+    .filter(
+      (s) =>
+        (s.statut === 'confirmee' || s.statut === 'en_attente') &&
+        s.dateDebut.getTime() > now,
+    )
+    .sort((a, b) => a.dateDebut.getTime() - b.dateDebut.getTime())[0];
+
+  const nextSeance = upcomingSeance
+    ? {
+        proId: upcomingSeance.proId,
+        proPrenom: upcomingSeance.pro?.prenom ?? 'Pro',
+        proNom: upcomingSeance.pro?.nom ?? '',
+        proSpecialite: '',
+        dateISO: upcomingSeance.dateDebut.toISOString(),
+        dureeMinutes: upcomingSeance.dureeMinutes,
+        statut: upcomingSeance.statut,
+      }
+    : null;
+
   // Si aucun filtre actif : on évite l'appel DB de recherche, la vue curation
-  // utilise les mocks via useMatchedPros côté client.
+  // utilise les featuredPros depuis DB.
   if (!hasActiveFilters) {
     return (
       <AccueilSportifPage
         prenom={prenom}
         initialPros={[]}
+        featuredPros={featuredPros}
+        nextSeance={nextSeance}
         scoreMap={{}}
         initialSport={sport}
         initialVille={ville}
@@ -103,6 +137,8 @@ export default async function AccueilServerPage({
     <AccueilSportifPage
       prenom={prenom}
       initialPros={initialPros}
+      featuredPros={featuredPros}
+      nextSeance={nextSeance}
       scoreMap={scoreMap}
       initialSport={sport}
       initialVille={ville}
