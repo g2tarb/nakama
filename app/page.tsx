@@ -3,9 +3,13 @@ import Link from 'next/link';
 import { Logo } from '@/components/common/logo';
 import { Button } from '@/components/ui/button';
 import { CrossCtaPro } from '@/components/public/cross-cta-pro';
+import { Faq } from '@/components/public/faq';
 import { FeatureMockup } from '@/components/public/feature-mockup';
 import { HowItWorks } from '@/components/public/features-section';
+import { ForWho } from '@/components/public/for-who';
 import { Hero } from '@/components/public/hero';
+import { Pricing } from '@/components/public/pricing';
+import { SocialProof } from '@/components/public/social-proof';
 import { Testimonials } from '@/components/public/testimonials';
 
 export default function LandingPage() {
@@ -44,10 +48,14 @@ export default function LandingPage() {
       </header>
 
       <Hero />
+      <SocialProof />
       <HowItWorks />
       <FeatureMockup />
+      <ForWho />
+      <Pricing />
       <Testimonials />
       <CrossCtaPro />
+      <Faq />
 
       <footer className="border-border border-t px-4 py-8">
         <div className="text-text-tertiary mx-auto flex max-w-[1080px] flex-col items-center justify-between gap-4 text-sm md:flex-row">
