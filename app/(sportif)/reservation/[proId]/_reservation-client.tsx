@@ -348,8 +348,8 @@ export function ReservationClient({ pro }: { pro: Pro }) {
           </Button>
 
           <p className="text-text-tertiary text-center text-xs">
-            Mode démo : aucune carte n&apos;est débitée. La séance est créée en statut «
-            en attente » jusqu&apos;à validation du pro.
+            Aucune carte n&apos;est débitée pour cette réservation. La séance est créée en
+            statut « en attente » jusqu&apos;à validation du pro.
           </p>
         </div>
       )}

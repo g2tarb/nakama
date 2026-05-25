@@ -186,10 +186,6 @@ export default function ProfilHubPage({ sportif }: { sportif: ProfilSportif }) {
           <span className="text-danger text-[14px] font-medium">Se déconnecter</span>
         </button>
       </motion.div>
-
-      <p className="text-text-tertiary mt-6 text-center text-[11px]">
-        v0.1 · démo MVP · 2026
-      </p>
     </motion.div>
   );
 }

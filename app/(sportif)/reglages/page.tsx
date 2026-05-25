@@ -129,7 +129,7 @@ export default function ParametresSportifPage() {
       </Section>
 
       <p className="text-text-tertiary mt-6 text-center text-[11px]">
-        Nakama v0.1 · Conditions · Confidentialité · Mentions légales
+        Nakama · Conditions · Confidentialité · Mentions légales
       </p>
     </motion.div>
   );
