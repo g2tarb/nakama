@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Calendar,
@@ -310,6 +310,12 @@ function ResultsSection({
   const [selectedSpecialites, setSelectedSpecialites] = useState<Specialite[]>([]);
   const [selectedFormats, setSelectedFormats] = useState<Format[]>([]);
   const [tarifMax, setTarifMax] = useState(150);
+
+  // Sync l'état local quand l'URL change (pill cliquée dans Hero, lien
+  // populaire, etc.) : useState ne reprend pas le initialSport au remount.
+  useEffect(() => {
+    setSelectedSports(initialSport ? [initialSport] : []);
+  }, [initialSport]);
 
   function toggle<T>(arr: T[], item: T): T[] {
     return arr.includes(item) ? arr.filter((i) => i !== item) : [...arr, item];

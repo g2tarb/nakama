@@ -21,6 +21,16 @@ type Search = {
   ville?: string;
 };
 
+function filterMocks(list: Pro[], sport: string, ville: string): Pro[] {
+  if (!sport && !ville) return list;
+  const villeLower = ville.toLowerCase();
+  return list.filter((pro) => {
+    if (sport && !pro.sports.some((s) => s === sport)) return false;
+    if (ville && !pro.ville.toLowerCase().includes(villeLower)) return false;
+    return true;
+  });
+}
+
 export default async function AccueilServerPage({
   searchParams,
 }: {
@@ -120,6 +130,7 @@ export default async function AccueilServerPage({
 
     const rows = await searchPros({
       limit: 100,
+      ...(sport ? { sport } : {}),
       ...(center
         ? { centerLat: center.lat, centerLng: center.lng, rayonKm: rayonKm + 50 }
         : {}),
@@ -132,11 +143,11 @@ export default async function AccueilServerPage({
     }
   } catch (err) {
     console.error('[accueil/search] DB error, fallback mocks:', err);
-    initialPros = mockPros;
+    initialPros = filterMocks(mockPros, sport, ville);
   }
 
   if (initialPros.length === 0) {
-    initialPros = mockPros;
+    initialPros = filterMocks(mockPros, sport, ville);
   }
 
   return (
