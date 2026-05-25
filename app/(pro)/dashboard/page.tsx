@@ -11,6 +11,11 @@ import {
   getRevenusMensuelsParPro,
   getTauxRemplissageCetteSemaineForPro,
 } from '@/lib/queries/dashboard';
+import {
+  getNpsForPro,
+  getTauxFideliteForPro,
+  getTauxRemplissageHistoriqueForPro,
+} from '@/lib/queries/pro-stats';
 import type { PendingRequest } from '@/components/pro/pending-requests';
 
 import {
@@ -28,24 +33,47 @@ export default async function DashboardPage() {
   const dbPro = await getProById(user.id);
   if (!dbPro) redirect('/inscription/pro');
 
-  const [pendingRows, allSeances, revenusMensuels, nouveauxClients, tauxRemplissage] =
-    await Promise.all([
-      listPendingRequestsForPro(user.id),
-      listSeancesForProWithSportif(user.id),
-      getRevenusMensuelsParPro(user.id, 6).catch(() => [
-        { month: 'Déc', value: 0 },
-        { month: 'Jan', value: 0 },
-        { month: 'Fév', value: 0 },
-        { month: 'Mar', value: 0 },
-        { month: 'Avr', value: 0 },
-        { month: 'Mai', value: 0 },
-      ]),
-      getNouveauxClientsCetteSemaineForPro(user.id).catch(() => ({
-        count: 0,
-        sportifs: [],
+  const [
+    pendingRows,
+    allSeances,
+    revenusMensuels,
+    nouveauxClients,
+    tauxRemplissage,
+    nps,
+    fidelite,
+    remplissageHistorique,
+  ] = await Promise.all([
+    listPendingRequestsForPro(user.id),
+    listSeancesForProWithSportif(user.id),
+    getRevenusMensuelsParPro(user.id, 6).catch(() => [
+      { month: 'Déc', value: 0 },
+      { month: 'Jan', value: 0 },
+      { month: 'Fév', value: 0 },
+      { month: 'Mar', value: 0 },
+      { month: 'Avr', value: 0 },
+      { month: 'Mai', value: 0 },
+    ]),
+    getNouveauxClientsCetteSemaineForPro(user.id).catch(() => ({
+      count: 0,
+      sportifs: [],
+    })),
+    getTauxRemplissageCetteSemaineForPro(user.id).catch(() => 0),
+    getNpsForPro(user.id).catch(() => ({
+      note: dbPro.note ?? 0,
+      nbAvis: dbPro.nbAvis ?? 0,
+    })),
+    getTauxFideliteForPro(user.id).catch(() => ({
+      taux: 0,
+      nbClientsTotal: 0,
+      sparkline: Array.from({ length: 6 }, (_, i) => ({
+        month: ['Déc', 'Jan', 'Fév', 'Mar', 'Avr', 'Mai'][i] ?? '',
+        value: 0,
       })),
-      getTauxRemplissageCetteSemaineForPro(user.id).catch(() => 0),
-    ]);
+    })),
+    getTauxRemplissageHistoriqueForPro(user.id, 6).catch(() =>
+      Array.from({ length: 6 }, (_, i) => ({ week: `S${i + 1}`, value: 0 })),
+    ),
+  ]);
 
   const requests: PendingRequest[] = pendingRows.map((r) => ({
     seanceId: r.id,
@@ -106,6 +134,9 @@ export default async function DashboardPage() {
       deltaPct={deltaPct}
       nouveauxClients={nouveauxClients}
       tauxRemplissage={tauxRemplissage}
+      nps={nps}
+      fidelite={fidelite}
+      remplissageHistorique={remplissageHistorique}
     />
   );
 }

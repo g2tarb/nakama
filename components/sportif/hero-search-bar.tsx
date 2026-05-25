@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronDown, LocateFixed, MapPin, Search } from 'lucide-react';
 
 import { SPORTS_DISPONIBLES } from '@/lib/constants';
@@ -18,20 +18,40 @@ const POPULAIRES: Array<{ slug: Sport; label: string }> = [
 
 const SPORT_OPTIONS = SPORTS_DISPONIBLES.filter((s) => s.value !== 'autre');
 
+function buildUrl(sport: Sport | '', ville: string): string {
+  const params = new URLSearchParams();
+  if (sport) params.set('sport', sport);
+  if (ville.trim()) params.set('ville', ville.trim());
+  const qs = params.toString();
+  return qs ? `/accueil?${qs}` : '/accueil';
+}
+
 export function HeroSearchBar({ prenom }: { prenom: string }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlSport = (searchParams?.get('sport') ?? '') as Sport | '';
+  const urlVille = searchParams?.get('ville') ?? '';
   const toast = useToast();
   const villeRef = useRef<HTMLInputElement>(null);
-  const [sport, setSport] = useState<Sport | ''>('');
-  const [ville, setVille] = useState('');
+  const [sport, setSport] = useState<Sport | ''>(urlSport);
+  const [ville, setVille] = useState(urlVille);
   const [locating, setLocating] = useState(false);
 
+  // Sync l'état local quand l'URL change (navigation back, lien pill, etc.)
+  useEffect(() => {
+    setSport(urlSport);
+  }, [urlSport]);
+  useEffect(() => {
+    setVille(urlVille);
+  }, [urlVille]);
+
   const submit = () => {
-    const params = new URLSearchParams();
-    if (sport) params.set('sport', sport);
-    if (ville.trim()) params.set('ville', ville.trim());
-    const qs = params.toString();
-    router.push(qs ? `/accueil?${qs}` : '/accueil');
+    router.push(buildUrl(sport, ville));
+  };
+
+  const submitWithSport = (next: Sport | '') => {
+    setSport(next);
+    router.push(buildUrl(next, ville));
   };
 
   const detectMyLocation = () => {
@@ -164,10 +184,7 @@ export function HeroSearchBar({ prenom }: { prenom: string }) {
             <button
               key={slug}
               type="button"
-              onClick={() => {
-                setSport(slug);
-                villeRef.current?.focus();
-              }}
+              onClick={() => submitWithSport(active ? '' : slug)}
               aria-pressed={active}
               className={cn(
                 'rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium transition-all active:translate-y-px',

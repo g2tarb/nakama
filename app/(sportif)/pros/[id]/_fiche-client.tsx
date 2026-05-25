@@ -65,13 +65,13 @@ export default function FicheProClient({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="relative h-[280px] w-full"
+        className="relative h-[280px] w-full overflow-hidden lg:h-[400px]"
       >
         <Image
           src={pro.photo || FALLBACK_PHOTO}
           alt={`${pro.prenom} ${pro.nom}`}
           fill
-          sizes="(max-width: 768px) 100vw, 640px"
+          sizes="(max-width: 1024px) 100vw, 1024px"
           priority
           className="object-cover"
         />
@@ -80,7 +80,7 @@ export default function FicheProClient({
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 35%, rgba(10,10,10,0.6) 75%, var(--color-background) 100%)',
+              'linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 35%, rgba(10,10,10,0.6) 90%, var(--color-background) 100%)',
           }}
         />
 
@@ -106,7 +106,7 @@ export default function FicheProClient({
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-            className="text-accent-gold absolute bottom-12 left-4 inline-flex items-center rounded-lg px-2.5 py-1 text-sm font-bold tabular-nums backdrop-blur-sm"
+            className="text-accent-gold absolute bottom-4 left-4 inline-flex items-center rounded-lg px-2.5 py-1 text-sm font-bold tabular-nums backdrop-blur-sm"
             style={{
               background: 'rgba(229,181,71,0.22)',
               boxShadow: '0 0 16px rgba(229,181,71,0.2)',
@@ -121,9 +121,9 @@ export default function FicheProClient({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-        className="mx-auto -mt-8 max-w-[480px] px-4 md:max-w-[640px] lg:max-w-[960px]"
+        className="mx-auto max-w-[480px] px-4 pt-6 md:max-w-[640px] lg:max-w-[960px] lg:pt-8"
       >
-        <h1 className="nk-h1 text-text-primary tracking-[-0.02em]">
+        <h1 className="nk-h1 text-text-primary tracking-[-0.02em] lg:text-4xl">
           {pro.prenom} {pro.nom}
         </h1>
         <div className="text-text-secondary mt-1.5 flex flex-wrap items-center gap-2 text-sm">

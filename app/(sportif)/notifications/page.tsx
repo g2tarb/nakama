@@ -2,6 +2,8 @@ import { Bell } from 'lucide-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 
+export const dynamic = 'force-dynamic';
+
 export default function NotificationsPage() {
   return (
     <div className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px] lg:max-w-[960px]">
