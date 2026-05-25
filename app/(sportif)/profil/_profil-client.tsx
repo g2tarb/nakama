@@ -122,7 +122,7 @@ export default function ProfilHubPage({ sportif }: { sportif: ProfilSportif }) {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px]"
+      className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px] lg:max-w-[960px]"
     >
       {/* En-tête profil avec upload photo */}
       <motion.section
