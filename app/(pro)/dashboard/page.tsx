@@ -6,6 +6,11 @@ import {
   listSeancesForProWithSportif,
 } from '@/lib/queries/seances';
 import { getProById } from '@/lib/queries/pros';
+import {
+  getNouveauxClientsCetteSemaineForPro,
+  getRevenusMensuelsParPro,
+  getTauxRemplissageCetteSemaineForPro,
+} from '@/lib/queries/dashboard';
 import type { PendingRequest } from '@/components/pro/pending-requests';
 
 import {
@@ -23,10 +28,24 @@ export default async function DashboardPage() {
   const dbPro = await getProById(user.id);
   if (!dbPro) redirect('/inscription/pro');
 
-  const [pendingRows, allSeances] = await Promise.all([
-    listPendingRequestsForPro(user.id),
-    listSeancesForProWithSportif(user.id),
-  ]);
+  const [pendingRows, allSeances, revenusMensuels, nouveauxClients, tauxRemplissage] =
+    await Promise.all([
+      listPendingRequestsForPro(user.id),
+      listSeancesForProWithSportif(user.id),
+      getRevenusMensuelsParPro(user.id, 6).catch(() => [
+        { month: 'Déc', value: 0 },
+        { month: 'Jan', value: 0 },
+        { month: 'Fév', value: 0 },
+        { month: 'Mar', value: 0 },
+        { month: 'Avr', value: 0 },
+        { month: 'Mai', value: 0 },
+      ]),
+      getNouveauxClientsCetteSemaineForPro(user.id).catch(() => ({
+        count: 0,
+        sportifs: [],
+      })),
+      getTauxRemplissageCetteSemaineForPro(user.id).catch(() => 0),
+    ]);
 
   const requests: PendingRequest[] = pendingRows.map((r) => ({
     seanceId: r.id,
@@ -67,7 +86,26 @@ export default async function DashboardPage() {
     nbAvis: dbPro.nbAvis ?? 0,
   };
 
+  // Revenu du mois courant + mois précédent pour le delta
+  const revenuMoisCourant = revenusMensuels[revenusMensuels.length - 1]?.value ?? 0;
+  const revenuMoisPrecedent = revenusMensuels[revenusMensuels.length - 2]?.value ?? 0;
+  const deltaPct =
+    revenuMoisPrecedent > 0
+      ? Math.round(
+          ((revenuMoisCourant - revenuMoisPrecedent) / revenuMoisPrecedent) * 100,
+        )
+      : null;
+
   return (
-    <DashboardClient pro={pro} pendingRequests={requests} todaySeances={todaySeances} />
+    <DashboardClient
+      pro={pro}
+      pendingRequests={requests}
+      todaySeances={todaySeances}
+      revenusMensuels={revenusMensuels}
+      revenuMoisCourant={revenuMoisCourant}
+      deltaPct={deltaPct}
+      nouveauxClients={nouveauxClients}
+      tauxRemplissage={tauxRemplissage}
+    />
   );
 }
