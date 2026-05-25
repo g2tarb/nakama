@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 
 import { getCurrentUser, isAuthConfigured } from '@/lib/auth/session';
@@ -11,6 +12,7 @@ import { pros as mockPros } from '@/lib/mock-data';
 import type { Pro } from '@/types';
 
 import AccueilSportifPage from './_accueil-client';
+import AccueilLoading from './loading';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,15 +34,17 @@ export default async function AccueilServerPage({
   // Mode mock si Supabase non configuré (démo sans .env).
   if (!isAuthConfigured()) {
     return (
-      <AccueilSportifPage
-        prenom="toi"
-        initialPros={mockPros}
-        featuredPros={mockPros.slice(0, 10)}
-        nextSeance={null}
-        scoreMap={{}}
-        initialSport={sport}
-        initialVille={ville}
-      />
+      <Suspense fallback={<AccueilLoading />}>
+        <AccueilSportifPage
+          prenom="toi"
+          initialPros={mockPros}
+          featuredPros={mockPros.slice(0, 10)}
+          nextSeance={null}
+          scoreMap={{}}
+          initialSport={sport}
+          initialVille={ville}
+        />
+      </Suspense>
     );
   }
 
@@ -84,15 +88,17 @@ export default async function AccueilServerPage({
   // utilise les featuredPros depuis DB.
   if (!hasActiveFilters) {
     return (
-      <AccueilSportifPage
-        prenom={prenom}
-        initialPros={[]}
-        featuredPros={featuredPros}
-        nextSeance={nextSeance}
-        scoreMap={{}}
-        initialSport={sport}
-        initialVille={ville}
-      />
+      <Suspense fallback={<AccueilLoading />}>
+        <AccueilSportifPage
+          prenom={prenom}
+          initialPros={[]}
+          featuredPros={featuredPros}
+          nextSeance={nextSeance}
+          scoreMap={{}}
+          initialSport={sport}
+          initialVille={ville}
+        />
+      </Suspense>
     );
   }
 
@@ -134,14 +140,16 @@ export default async function AccueilServerPage({
   }
 
   return (
-    <AccueilSportifPage
-      prenom={prenom}
-      initialPros={initialPros}
-      featuredPros={featuredPros}
-      nextSeance={nextSeance}
-      scoreMap={scoreMap}
-      initialSport={sport}
-      initialVille={ville}
-    />
+    <Suspense fallback={<AccueilLoading />}>
+      <AccueilSportifPage
+        prenom={prenom}
+        initialPros={initialPros}
+        featuredPros={featuredPros}
+        nextSeance={nextSeance}
+        scoreMap={scoreMap}
+        initialSport={sport}
+        initialVille={ville}
+      />
+    </Suspense>
   );
 }
