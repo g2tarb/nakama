@@ -149,3 +149,51 @@ export async function getTauxRemplissageCetteSemaineForPro(
 function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+/**
+ * Top N sportifs ayant généré le plus de CA pour ce pro
+ * (séances terminées uniquement). Renvoie photo + nom + nbSeances + ca.
+ */
+export async function getTopClientsParCAForPro(
+  proId: string,
+  limit = 5,
+): Promise<
+  Array<{
+    id: string;
+    prenom: string;
+    nom: string;
+    photoUrl: string | null;
+    nbSeances: number;
+    ca: number;
+  }>
+> {
+  const rows = await db
+    .select({
+      id: sportifProfiles.id,
+      prenom: sportifProfiles.prenom,
+      nom: sportifProfiles.nom,
+      photoUrl: sportifProfiles.photoUrl,
+      nbSeances: sql<number>`count(${seances.id})::int`,
+      ca: sql<number>`coalesce(sum(${seances.tarif}), 0)::int`,
+    })
+    .from(seances)
+    .innerJoin(sportifProfiles, eq(seances.sportifId, sportifProfiles.id))
+    .where(and(eq(seances.proId, proId), eq(seances.statut, 'terminee')))
+    .groupBy(
+      sportifProfiles.id,
+      sportifProfiles.prenom,
+      sportifProfiles.nom,
+      sportifProfiles.photoUrl,
+    )
+    .orderBy(sql`coalesce(sum(${seances.tarif}), 0) desc`)
+    .limit(limit);
+
+  return rows.map((r) => ({
+    id: r.id,
+    prenom: r.prenom,
+    nom: r.nom,
+    photoUrl: r.photoUrl,
+    nbSeances: Number(r.nbSeances),
+    ca: Number(r.ca),
+  }));
+}
