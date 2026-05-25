@@ -9,7 +9,6 @@ import {
   Clock,
   MessageCircle,
   Plus,
-  Star,
   TrendingDown,
   TrendingUp,
   UserPlus,
@@ -25,6 +24,9 @@ import { containerVariants, itemVariants } from '@/lib/animations';
 import { cn } from '@/lib/utils';
 import { formatPrice } from '@/lib/formatters';
 import { PendingRequests, type PendingRequest } from '@/components/pro/pending-requests';
+import { NpsCard } from '@/components/pro/dashboard/nps-card';
+import { FideliteCard } from '@/components/pro/dashboard/fidelite-card';
+import { RemplissageCard } from '@/components/pro/dashboard/remplissage-card';
 
 export type DashboardPro = {
   id: string;
@@ -61,6 +63,9 @@ export function DashboardClient({
   deltaPct,
   nouveauxClients,
   tauxRemplissage,
+  nps,
+  fidelite,
+  remplissageHistorique,
 }: {
   pro: DashboardPro;
   pendingRequests: PendingRequest[];
@@ -70,6 +75,13 @@ export function DashboardClient({
   deltaPct: number | null;
   nouveauxClients: { count: number; sportifs: DashboardNouveauClient[] };
   tauxRemplissage: number;
+  nps: { note: number; nbAvis: number };
+  fidelite: {
+    taux: number;
+    nbClientsTotal: number;
+    sparkline: Array<{ month: string; value: number }>;
+  };
+  remplissageHistorique: Array<{ week: string; value: number }>;
 }) {
   const router = useRouter();
   const today = useMemo(() => new Date(), []);
@@ -127,7 +139,7 @@ export function DashboardClient({
 
       <motion.div
         variants={itemVariants}
-        className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4"
+        className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-2"
       >
         <KpiCard
           label="Séances cette semaine"
@@ -144,19 +156,29 @@ export function DashboardClient({
           }
           deltaPositive={deltaPct !== null && deltaPct >= 0}
         />
-        <KpiCard
-          label="Note moyenne"
-          value={pro.note.toFixed(1)}
-          delta={`${pro.nbAvis} avis`}
-          icon={Star}
-        />
-        <KpiCard
-          label="Taux de remplissage"
-          value={`${tauxRemplissage} %`}
-          delta="cette semaine"
-          deltaPositive={tauxRemplissage >= 70}
-        />
       </motion.div>
+
+      <motion.section
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="mb-5 grid grid-cols-1 gap-4 lg:grid-cols-3"
+        aria-label="Indicateurs de performance"
+      >
+        <motion.div variants={itemVariants}>
+          <RemplissageCard taux={tauxRemplissage} historique={remplissageHistorique} />
+        </motion.div>
+        <motion.div variants={itemVariants}>
+          <NpsCard note={nps.note} nbAvis={nps.nbAvis} />
+        </motion.div>
+        <motion.div variants={itemVariants}>
+          <FideliteCard
+            taux={fidelite.taux}
+            nbClientsTotal={fidelite.nbClientsTotal}
+            sparkline={fidelite.sparkline}
+          />
+        </motion.div>
+      </motion.section>
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <motion.section
