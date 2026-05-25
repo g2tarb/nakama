@@ -9,11 +9,28 @@ import {
   getRevenusMensuelsParPro,
   getTopClientsParCAForPro,
 } from '@/lib/queries/dashboard';
+import {
+  getClientsActifsParMoisForPro,
+  getRevenusParCarteServicePourPro,
+  rangeForPeriode,
+  type Periode,
+} from '@/lib/queries/revenus';
 import { EmptyState } from '@/components/common/empty-state';
 
 import { RevenusClient } from './_revenus-client';
 
-export default async function RevenusPage() {
+const VALID_PERIODES: ReadonlyArray<Periode> = ['mois', 'trimestre', 'annee'];
+
+export default async function RevenusPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ periode?: string }>;
+}) {
+  const sp = await searchParams;
+  const periode = (
+    VALID_PERIODES.includes(sp.periode as Periode) ? sp.periode : 'annee'
+  ) as Periode;
+
   const user = await getCurrentUser();
   if (!user) redirect('/connexion');
   if (user.role !== 'pro') redirect('/accueil');
@@ -46,10 +63,13 @@ export default async function RevenusPage() {
     );
   }
 
-  // Charts + top clients
-  const [revenusMensuels, topClients] = await Promise.all([
+  const { from, to } = rangeForPeriode(periode);
+
+  const [revenusMensuels, topClients, repartition, clientsActifs] = await Promise.all([
     getRevenusMensuelsParPro(user.id, 12),
     getTopClientsParCAForPro(user.id, 5),
+    getRevenusParCarteServicePourPro(user.id, from, to).catch(() => []),
+    getClientsActifsParMoisForPro(user.id, 6).catch(() => []),
   ]);
 
   const caMoisCourant = revenusMensuels[revenusMensuels.length - 1]?.value ?? 0;
@@ -64,6 +84,9 @@ export default async function RevenusPage() {
         caMoisCourant={caMoisCourant}
         caMoisPrecedent={caMoisPrecedent}
         topClients={topClients}
+        repartition={repartition}
+        clientsActifs={clientsActifs}
+        periode={periode}
       />
     </div>
   );
