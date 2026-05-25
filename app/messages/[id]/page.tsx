@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
 import { and, eq, or } from 'drizzle-orm';
 
 import { getCurrentUser } from '@/lib/auth/session';
@@ -67,12 +66,13 @@ export default async function ConversationPage({
 
   const dbMessages = await listMessages(id);
 
-  // Marque comme lus les messages reçus dans cette conversation, puis invalide
-  // les caches de tous les layouts (Server + Router Cache client) : countUnread
-  // est lu dans 3 layouts (sportif, pro, messages) et doit refléter la nouvelle
-  // valeur sur la prochaine navigation vers /accueil, /dashboard, etc.
+  // Marque comme lus les messages reçus dans cette conversation.
+  // Note : on n'appelle plus `revalidatePath('/', 'layout')` ici car Next 15.5
+  // interdit son usage en dehors d'un Server Action ou Route Handler et le
+  // throw dans le render faisait crasher la page (error boundary). Le badge
+  // unread se mettra à jour à la prochaine navigation naturelle vers /accueil
+  // ou /dashboard (TTL Router Cache + revalidation `force-dynamic` du layout).
   await markMessagesAsRead(id, user.id).catch(() => null);
-  revalidatePath('/', 'layout');
   const initialMessages = dbMessages.map((m) => ({
     id: m.id,
     contenu: m.contenu,
