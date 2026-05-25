@@ -1,5 +1,6 @@
 'use client';
 
+import { Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const NAKAMA_LETTERS = ['N', 'a', 'k', 'a', 'm', 'a'];
@@ -7,21 +8,27 @@ const NAKAMA_LETTERS = ['N', 'a', 'k', 'a', 'm', 'a'];
 const ITEMS = [
   {
     name: 'Sofia M.',
-    activity: 'Course à pied',
+    age: 28,
+    activity: 'Course à pied · Lyon',
+    rating: 5,
     quote:
-      'J’ai trouvé le bon coach en 10 minutes. La précision du matching m’a surprise.',
+      'J’avais essayé 3 coachs en salle, jamais le bon feeling. Là, en 6 questions sur ma façon de m’entraîner, on m’a proposé Camille — 94 % de compatibilité. Trois mois après, j’ai couru mon premier semi sans blessure.',
   },
   {
     name: 'Antoine L.',
-    activity: 'Musculation',
+    age: 35,
+    activity: 'Musculation · Paris 11',
+    rating: 5,
     quote:
-      'Pas de chichi, pas de blabla. Direct et efficace, comme le coach qu’on m’a proposé.',
+      'Ce qui m’a convaincu : le matching évalue vraiment comment je fonctionne. J’ai besoin d’un cadre strict, pas d’un copain. Le coach proposé l’avait clairement dans son profil. Gain de temps énorme vs Instagram.',
   },
   {
     name: 'Léa C.',
-    activity: 'Yoga',
+    age: 41,
+    activity: 'Yoga · Bordeaux',
+    rating: 5,
     quote:
-      'Ce qui change, c’est l’alignement de personnalité. Mon coach me comprend vraiment.',
+      'Reprendre le sport après mon accouchement, j’avais peur du jugement. Sur Nakama, la coach a vu mes contraintes santé dès la première séance — sans que j’aie à tout réexpliquer. Le suivi personnalisé fait la différence.',
   },
 ];
 
@@ -67,17 +74,32 @@ export function Testimonials() {
                 delay: i * 0.12,
               }}
               whileHover={{ y: -4 }}
-              className="bg-card border-border/40 rounded-xl border p-6"
+              className="bg-card border-border/40 flex flex-col rounded-xl border p-6"
             >
-              <p className="text-text-primary mb-5 text-[15px] leading-relaxed">
+              <div
+                className="mb-4 flex items-center gap-0.5"
+                aria-label={`${t.rating} sur 5 étoiles`}
+              >
+                {Array.from({ length: 5 }, (_, idx) => (
+                  <Star
+                    key={idx}
+                    size={14}
+                    className={
+                      idx < t.rating ? 'fill-accent-gold text-accent-gold' : 'text-border'
+                    }
+                    strokeWidth={1.5}
+                  />
+                ))}
+              </div>
+              <p className="text-text-primary mb-5 flex-1 text-[15px] leading-relaxed">
                 « {t.quote} »
               </p>
-              <div className="flex items-center gap-2.5">
+              <div className="border-border/30 flex items-center gap-2.5 border-t pt-4">
                 <div
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold"
                   style={{
                     background: 'linear-gradient(135deg,#262626,#131313)',
-                    color: 'rgba(229,181,71,0.5)',
+                    color: 'rgba(229,181,71,0.6)',
                   }}
                 >
                   {t.name
@@ -86,8 +108,11 @@ export function Testimonials() {
                     .join('')}
                 </div>
                 <div>
-                  <div className="text-text-primary text-[13px] font-semibold">
+                  <div className="text-text-primary text-[13.5px] font-semibold">
                     {t.name}
+                    <span className="text-text-tertiary ml-1 font-normal">
+                      · {t.age} ans
+                    </span>
                   </div>
                   <div className="text-text-tertiary text-xs">{t.activity}</div>
                 </div>

@@ -2,7 +2,8 @@
 
 import { useCallback, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CalendarCheck, ShieldCheck, Sparkles } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 import { formatPrice } from '@/lib/formatters';
@@ -11,6 +12,27 @@ import { BackgroundVideo, type VideoPhase } from './background-video';
 
 const TITLE = 'Rejoins l’espace pro';
 const TITLE_LETTERS = Array.from(TITLE);
+
+const BENEFITS: Array<{ icon: LucideIcon; title: string; description: string }> = [
+  {
+    icon: Sparkles,
+    title: 'Visibilité ciblée',
+    description:
+      'Profil mis en avant auprès des sportifs qui matchent vraiment ta méthode — pas de leads froids.',
+  },
+  {
+    icon: CalendarCheck,
+    title: 'Outils inclus',
+    description:
+      'Agenda, fiche athlète, suivi des progressions, messagerie — tout est intégré, zéro stack à monter.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Revenus sécurisés',
+    description:
+      'Paiement en ligne avant la séance, encaissement automatique, annulation 24 h pour protéger ton chiffre.',
+  },
+];
 
 export function CrossCtaPro() {
   const [riseKey, setRiseKey] = useState(0);
@@ -60,16 +82,48 @@ export function CrossCtaPro() {
             </motion.span>
           ))}
         </h2>
-        <p className="text-text-secondary mx-auto mb-8 max-w-[640px] text-base leading-relaxed">
-          Profil mis en avant, agenda intégré, paiement sécurisé, fiche athlète unifiée. À
-          partir de {formatPrice(29)} par mois.
+        <p className="text-text-secondary mx-auto mb-10 max-w-[640px] text-base leading-relaxed">
+          Une plateforme pensée pour les coachs qui veulent se concentrer sur leurs
+          athlètes, pas sur leur tech. À partir de {formatPrice(29)} par mois.
         </p>
+
+        <ul className="mx-auto mb-10 grid max-w-[1080px] gap-4 text-left md:grid-cols-3">
+          {BENEFITS.map(({ icon: Icon, title, description }, i) => (
+            <motion.li
+              key={title}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{
+                duration: 0.5,
+                ease: [0.22, 1, 0.36, 1],
+                delay: i * 0.1,
+              }}
+              className="bg-card/70 border-border/40 rounded-xl border p-5 backdrop-blur-sm"
+            >
+              <span
+                aria-hidden="true"
+                className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-[10px]"
+                style={{ background: 'var(--color-accent-gold-wash)' }}
+              >
+                <Icon size={18} className="text-accent-gold" />
+              </span>
+              <h3 className="text-text-primary mb-1.5 text-[15px] font-semibold">
+                {title}
+              </h3>
+              <p className="text-text-secondary text-[13.5px] leading-relaxed">
+                {description}
+              </p>
+            </motion.li>
+          ))}
+        </ul>
+
         <div className="flex flex-wrap justify-center gap-3">
           <Link
             href="/inscription/pro"
             className="bg-primary text-primary-foreground hover:bg-accent-gold-hover inline-flex items-center gap-2 rounded-[10px] border border-transparent px-6 py-3 text-[15px] font-semibold transition-all hover:-translate-y-px active:translate-y-px"
           >
-            Créer mon profil pro
+            Devenir coach Nakama
             <ArrowRight size={16} />
           </Link>
           <Link
