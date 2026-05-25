@@ -42,7 +42,7 @@ export default function AidePage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px]"
+      className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px] lg:max-w-[960px]"
     >
       <motion.header variants={itemVariants} className="mb-6">
         <span className="nk-eyebrow">Support</span>

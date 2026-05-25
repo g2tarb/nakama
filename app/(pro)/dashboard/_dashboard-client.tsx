@@ -1,15 +1,18 @@
 'use client';
 
 import { useMemo } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import {
   Bell,
   ChevronRight,
   Clock,
+  MessageCircle,
   Plus,
   Star,
   TrendingDown,
   TrendingUp,
+  UserPlus,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -39,23 +42,34 @@ export type DashboardSeance = {
   statut: 'en_attente' | 'confirmee' | 'annulee' | 'terminee';
 };
 
-const SPARKLINE_DATA = [
-  { month: 'Nov', value: 1200 },
-  { month: 'Déc', value: 1850 },
-  { month: 'Jan', value: 1600 },
-  { month: 'Fév', value: 2100 },
-  { month: 'Mar', value: 2340 },
-  { month: 'Avr', value: 2580 },
-];
+export type DashboardNouveauClient = {
+  id: string;
+  prenom: string;
+  nom: string;
+  photoUrl: string | null;
+};
+
+const FALLBACK_AVATAR =
+  'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400&h=400&fit=crop&q=80';
 
 export function DashboardClient({
   pro,
   pendingRequests,
   todaySeances,
+  revenusMensuels,
+  revenuMoisCourant,
+  deltaPct,
+  nouveauxClients,
+  tauxRemplissage,
 }: {
   pro: DashboardPro;
   pendingRequests: PendingRequest[];
   todaySeances: DashboardSeance[];
+  revenusMensuels: Array<{ month: string; value: number }>;
+  revenuMoisCourant: number;
+  deltaPct: number | null;
+  nouveauxClients: { count: number; sportifs: DashboardNouveauClient[] };
+  tauxRemplissage: number;
 }) {
   const router = useRouter();
   const today = useMemo(() => new Date(), []);
@@ -124,9 +138,11 @@ export function DashboardClient({
         />
         <KpiCard
           label="Revenus du mois"
-          value={formatPrice(2580)}
-          delta="+8 %"
-          deltaPositive
+          value={formatPrice(revenuMoisCourant)}
+          delta={
+            deltaPct !== null ? `${deltaPct >= 0 ? '+' : ''}${deltaPct} %` : 'aucune réf.'
+          }
+          deltaPositive={deltaPct !== null && deltaPct >= 0}
         />
         <KpiCard
           label="Note moyenne"
@@ -134,7 +150,12 @@ export function DashboardClient({
           delta={`${pro.nbAvis} avis`}
           icon={Star}
         />
-        <KpiCard label="Taux de remplissage" value="86 %" delta="+4 pts" deltaPositive />
+        <KpiCard
+          label="Taux de remplissage"
+          value={`${tauxRemplissage} %`}
+          delta="cette semaine"
+          deltaPositive={tauxRemplissage >= 70}
+        />
       </motion.div>
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
@@ -224,51 +245,128 @@ export function DashboardClient({
         </motion.section>
       </div>
 
-      <motion.section
-        variants={itemVariants}
-        className="bg-card border-border/40 mt-5 rounded-xl border p-5 lg:p-6"
-      >
-        <div className="flex items-baseline justify-between gap-3">
-          <div>
-            <span className="nk-label text-accent-muted">Revenus d’avril</span>
-            <div className="mt-1.5 flex items-baseline gap-3">
-              <RevenueValue target={2580} />
-              <span className="text-success inline-flex items-center gap-1 text-[13px] font-medium">
-                <TrendingUp size={13} />
-                +8 % vs mars
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
+        <motion.section
+          variants={itemVariants}
+          className="bg-card border-border/40 rounded-xl border p-5 lg:p-6"
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <div>
+              <span className="nk-eyebrow capitalize">
+                Revenus — {revenusMensuels[revenusMensuels.length - 1]?.month ?? ''}
               </span>
+              <div className="mt-1.5 flex items-baseline gap-3">
+                <RevenueValue target={revenuMoisCourant} />
+                {deltaPct !== null && (
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1 text-[13px] font-medium',
+                      deltaPct >= 0 ? 'text-success' : 'text-danger',
+                    )}
+                  >
+                    {deltaPct >= 0 ? (
+                      <TrendingUp size={13} />
+                    ) : (
+                      <TrendingDown size={13} />
+                    )}
+                    {deltaPct >= 0 ? '+' : ''}
+                    {deltaPct}% vs{' '}
+                    {revenusMensuels[revenusMensuels.length - 2]?.month ?? 'n-1'}
+                  </span>
+                )}
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={() => router.push('/revenus')}
+              className="text-accent-gold hover:text-accent-gold-hover inline-flex items-center gap-1 text-[12px] font-medium transition-colors"
+            >
+              Détail revenus
+              <ChevronRight size={13} />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => router.push('/revenus')}
-            className="text-accent-gold hover:text-accent-gold-hover inline-flex items-center gap-1 text-[12px] font-medium transition-colors"
-          >
-            Détail revenus
-            <ChevronRight size={13} />
-          </button>
-        </div>
-        <div className="mt-4 h-20">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={SPARKLINE_DATA}>
-              <Line
-                type="monotone"
-                dataKey="value"
-                stroke="#E5B547"
-                strokeWidth={2}
-                dot={false}
-                isAnimationActive
-                animationDuration={1200}
-                animationEasing="ease-out"
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </motion.section>
+          <div className="mt-4 h-24">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={revenusMensuels}>
+                <Line
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#E5B547"
+                  strokeWidth={2.5}
+                  dot={{ r: 3, fill: '#E5B547' }}
+                  activeDot={{ r: 5 }}
+                  isAnimationActive
+                  animationDuration={1200}
+                  animationEasing="ease-out"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </motion.section>
+
+        <motion.section
+          variants={itemVariants}
+          className="bg-card border-border/40 rounded-xl border p-5 lg:p-6"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <span className="nk-eyebrow">Nouveaux cette semaine</span>
+              <p className="text-text-primary mt-1.5 text-[28px] font-bold tracking-[-0.02em] tabular-nums">
+                +<NouveauxCount target={nouveauxClients.count} />
+              </p>
+            </div>
+            <UserPlus size={20} className="text-accent-gold/70" />
+          </div>
+
+          {nouveauxClients.count > 0 ? (
+            <>
+              <div className="mt-4 flex -space-x-2">
+                {nouveauxClients.sportifs.slice(0, 4).map((s) => (
+                  <div
+                    key={s.id}
+                    className="border-card relative h-10 w-10 overflow-hidden rounded-full border-2"
+                    title={`${s.prenom} ${s.nom}`}
+                  >
+                    <Image
+                      src={s.photoUrl ?? FALLBACK_AVATAR}
+                      alt={s.prenom}
+                      fill
+                      sizes="40px"
+                      className="object-cover"
+                    />
+                  </div>
+                ))}
+                {nouveauxClients.count > 4 && (
+                  <div className="bg-surface text-text-secondary border-card flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-medium">
+                    +{nouveauxClients.count - 4}
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => router.push('/messages')}
+                className="text-accent-gold hover:text-accent-gold-hover mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium transition-colors"
+              >
+                <MessageCircle size={13} />
+                Envoyer un message de bienvenue
+              </button>
+            </>
+          ) : (
+            <p className="text-text-tertiary mt-4 text-sm">
+              Aucun nouveau client cette semaine.
+            </p>
+          )}
+        </motion.section>
+      </div>
 
       <Clock aria-hidden="true" className="hidden" />
     </motion.div>
   );
+}
+
+function NouveauxCount({ target }: { target: number }) {
+  const value = useCountUp(target, 900);
+  return <span>{value}</span>;
 }
 
 function KpiCard({

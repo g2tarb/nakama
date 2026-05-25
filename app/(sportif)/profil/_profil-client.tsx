@@ -122,7 +122,7 @@ export default function ProfilHubPage({ sportif }: { sportif: ProfilSportif }) {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px]"
+      className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px] lg:max-w-[960px]"
     >
       {/* En-tête profil avec upload photo */}
       <motion.section
@@ -186,10 +186,6 @@ export default function ProfilHubPage({ sportif }: { sportif: ProfilSportif }) {
           <span className="text-danger text-[14px] font-medium">Se déconnecter</span>
         </button>
       </motion.div>
-
-      <p className="text-text-tertiary mt-6 text-center text-[11px]">
-        v0.1 · démo MVP · 2026
-      </p>
     </motion.div>
   );
 }

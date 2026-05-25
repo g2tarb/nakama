@@ -93,7 +93,7 @@ export function RdvClient({ seances }: { seances: RdvSeance[] }) {
 
   return (
     <PullToRefresh>
-      <div className="relative mx-auto max-w-[480px] px-4 pt-6 pb-8 md:max-w-[640px]">
+      <div className="relative mx-auto max-w-[480px] px-4 pt-6 pb-8 md:max-w-[640px] lg:max-w-[960px]">
         <div className="mb-5 flex items-center justify-between">
           <h1 className="nk-h1 text-text-primary tracking-[-0.02em]">Mes séances</h1>
           <div

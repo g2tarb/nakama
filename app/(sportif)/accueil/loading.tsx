@@ -6,7 +6,7 @@ import {
 
 export default function AccueilLoading() {
   return (
-    <div className="mx-auto max-w-[480px] pb-8 md:max-w-[640px]">
+    <div className="mx-auto max-w-[480px] pb-8 md:max-w-[640px] lg:max-w-[960px]">
       <header className="px-4 pt-6">
         <Skeleton className="h-3 w-16" />
         <Skeleton className="mt-2 h-7 w-48" />

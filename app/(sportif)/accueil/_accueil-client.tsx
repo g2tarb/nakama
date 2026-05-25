@@ -150,7 +150,7 @@ function CurationSection({
   );
 
   return (
-    <div className="mx-auto max-w-[480px] md:max-w-[640px]">
+    <div className="mx-auto max-w-[480px] md:max-w-[640px] lg:max-w-[960px]">
       {nextSeance && (
         <NextSessionCard
           date={parseISO(nextSeance.dateISO)}

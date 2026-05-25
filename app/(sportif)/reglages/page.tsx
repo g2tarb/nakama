@@ -34,7 +34,7 @@ export default function ParametresSportifPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px]"
+      className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px] lg:max-w-[960px]"
     >
       <motion.header variants={itemVariants} className="mb-6">
         <span className="nk-eyebrow">Compte</span>
@@ -129,7 +129,7 @@ export default function ParametresSportifPage() {
       </Section>
 
       <p className="text-text-tertiary mt-6 text-center text-[11px]">
-        Nakama v0.1 · Conditions · Confidentialité · Mentions légales
+        Nakama · Conditions · Confidentialité · Mentions légales
       </p>
     </motion.div>
   );

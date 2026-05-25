@@ -59,3 +59,29 @@ export async function geocodeToCoords(
   const r = await geocode(q);
   return r ? { lat: r.lat, lng: r.lng } : null;
 }
+
+/**
+ * Reverse géocodage : transforme des coordonnées (lat,lng) en ville + code postal.
+ * Utilisé par le bouton "Utiliser ma position" côté sportif (navigator.geolocation).
+ */
+export async function reverseGeocode(
+  lat: number,
+  lng: number,
+): Promise<{ ville: string; codePostal: string } | null> {
+  const { MAPBOX_ACCESS_TOKEN } = serverConfig();
+  const url = `${BASE}/${lng},${lat}.json?access_token=${MAPBOX_ACCESS_TOKEN}&language=fr&limit=1&types=postcode,place,locality`;
+  const res = await fetch(url, {
+    next: { revalidate: 60 * 60 }, // cache 1h (la position du user peut bouger)
+  });
+  if (!res.ok) return null;
+  const data = (await res.json()) as { features?: MapboxFeature[] };
+  const feat = data.features?.[0];
+  if (!feat) return null;
+
+  const ville = feat.context?.find((c) => c.id.startsWith('place'))?.text ?? feat.text;
+  const codePostal =
+    feat.context?.find((c) => c.id.startsWith('postcode'))?.text ??
+    (feat.id.startsWith('postcode') ? feat.text : '');
+
+  return { ville, codePostal };
+}

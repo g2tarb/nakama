@@ -148,7 +148,7 @@ export default async function MessagesListPage() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-[480px] px-4 pt-4 pb-8 md:max-w-[640px]">
+    <div className="mx-auto max-w-[480px] px-4 pt-4 pb-8 md:max-w-[640px] lg:max-w-[960px]">
       <h1 className="nk-h1 text-text-primary mb-4 tracking-[-0.02em]">Messages</h1>
       {children}
     </div>

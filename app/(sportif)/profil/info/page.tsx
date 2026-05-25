@@ -28,7 +28,7 @@ export default async function ProfilInfoPage() {
   const profile = await getSportifProfile(user.id);
   if (!profile) {
     return (
-      <div className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px]">
+      <div className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px] lg:max-w-[960px]">
         <EmptyState
           icon={User}
           title="Profil incomplet"
@@ -43,7 +43,7 @@ export default async function ProfilInfoPage() {
     SPORTS_DISPONIBLES.find((s) => s.value === value)?.label ?? value;
 
   return (
-    <div className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px]">
+    <div className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px] lg:max-w-[960px]">
       <Link
         href="/profil"
         className="text-text-secondary hover:text-text-primary mb-5 inline-flex items-center gap-2 text-sm"

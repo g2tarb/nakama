@@ -121,7 +121,7 @@ export default function FicheProClient({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-        className="mx-auto -mt-8 max-w-[480px] px-4 md:max-w-[640px]"
+        className="mx-auto -mt-8 max-w-[480px] px-4 md:max-w-[640px] lg:max-w-[960px]"
       >
         <h1 className="nk-h1 text-text-primary tracking-[-0.02em]">
           {pro.prenom} {pro.nom}
@@ -248,7 +248,7 @@ export default function FicheProClient({
       </motion.div>
 
       <div className="border-border bg-background/90 fixed inset-x-0 bottom-20 z-40 border-t p-3 backdrop-blur-md md:bottom-0">
-        <div className="mx-auto flex max-w-[480px] gap-2.5 md:max-w-[640px]">
+        <div className="mx-auto flex max-w-[480px] gap-2.5 md:max-w-[640px] lg:max-w-[960px]">
           <button
             type="button"
             onClick={handleContact}

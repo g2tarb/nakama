@@ -2,10 +2,11 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronDown, MapPin, Search } from 'lucide-react';
+import { ChevronDown, LocateFixed, MapPin, Search } from 'lucide-react';
 
 import { SPORTS_DISPONIBLES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/components/common/toast';
 import type { Sport } from '@/types';
 
 const POPULAIRES: Array<{ slug: Sport; label: string }> = [
@@ -19,9 +20,11 @@ const SPORT_OPTIONS = SPORTS_DISPONIBLES.filter((s) => s.value !== 'autre');
 
 export function HeroSearchBar({ prenom }: { prenom: string }) {
   const router = useRouter();
+  const toast = useToast();
   const villeRef = useRef<HTMLInputElement>(null);
   const [sport, setSport] = useState<Sport | ''>('');
   const [ville, setVille] = useState('');
+  const [locating, setLocating] = useState(false);
 
   const submit = () => {
     const params = new URLSearchParams();
@@ -29,6 +32,50 @@ export function HeroSearchBar({ prenom }: { prenom: string }) {
     if (ville.trim()) params.set('ville', ville.trim());
     const qs = params.toString();
     router.push(qs ? `/accueil?${qs}` : '/accueil');
+  };
+
+  const detectMyLocation = () => {
+    if (typeof window === 'undefined' || !('geolocation' in navigator)) {
+      toast('Géolocalisation non disponible sur ce navigateur', 'error');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const { latitude, longitude } = pos.coords;
+          const res = await fetch(
+            `/api/reverse-geocode?lat=${latitude}&lng=${longitude}`,
+            { cache: 'no-store' },
+          );
+          if (!res.ok) {
+            toast('Impossible de déterminer ta ville, saisis-la manuellement', 'error');
+            return;
+          }
+          const data = (await res.json()) as { ville: string; codePostal: string };
+          const detected = data.codePostal
+            ? `${data.codePostal} ${data.ville}`
+            : data.ville;
+          setVille(detected);
+          toast(`Position détectée : ${data.ville}`, 'success');
+        } catch (_err) {
+          toast('Impossible de déterminer ta ville, saisis-la manuellement', 'error');
+        } finally {
+          setLocating(false);
+        }
+      },
+      (err) => {
+        setLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          toast('Permission de géolocalisation refusée', 'error');
+        } else if (err.code === err.POSITION_UNAVAILABLE) {
+          toast('Position indisponible — réessaie dans un instant', 'error');
+        } else {
+          toast('Géolocalisation échouée — saisis ta ville manuellement', 'error');
+        }
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+    );
   };
 
   return (
@@ -83,6 +130,19 @@ export function HeroSearchBar({ prenom }: { prenom: string }) {
             className="placeholder:text-text-tertiary text-text-primary w-full bg-transparent text-[15px] focus:outline-none"
             aria-label="Lieu"
           />
+          <button
+            type="button"
+            onClick={detectMyLocation}
+            disabled={locating}
+            aria-label="Utiliser ma position actuelle"
+            title="Utiliser ma position"
+            className="hover:bg-accent-gold/10 text-text-tertiary hover:text-accent-gold inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50"
+          >
+            <LocateFixed
+              size={16}
+              className={cn(locating && 'text-accent-gold animate-pulse')}
+            />
+          </button>
         </label>
 
         <button
