@@ -1,0 +1,621 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+/* ============================================
+   NAKAMA Design System
+   Dark mode exclusif. Pas de toggle theme.
+   ============================================ */
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* --- Fonts --- */
+  --font-sans: var(--font-inter), 'Inter', 'Manrope', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-inter), 'Inter', 'Manrope', system-ui, sans-serif;
+
+  /* --- Nakama color tokens (mapped to shadcn vars) --- */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* --- Nakama-specific tokens --- */
+  --color-surface: #131313;
+  --color-surface-elevated: #1c1c1c;
+  --color-bg-overlay: #131313;
+  --color-bg-deep: #0a0a0a;
+  --color-accent-gold: #e5b547;
+  --color-accent-gold-hover: #f4c757;
+  --color-accent-muted: #6b6b6b;
+  --color-accent-gold-wash: rgba(229, 181, 71, 0.12);
+  --color-accent-gold-glow: rgba(229, 181, 71, 0.15);
+  --color-text-primary: #f5f5f5;
+  --color-text-secondary: #a0a0a0;
+  --color-text-tertiary: #6b6b6b;
+  --color-border-soft: rgba(51, 51, 51, 0.4);
+  --color-border-strong: #333333;
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+
+  /* --- Radii --- */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 22px;
+  --radius-4xl: 26px;
+  --radius-card: 14px;
+  --radius-button: 10px;
+  --radius-pill: 9999px;
+
+  /* --- Shadows (minimal in dark mode) --- */
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 24px rgba(229, 181, 71, 0.15);
+  --shadow-glow-or: 0 0 24px rgba(229, 181, 71, 0.25);
+  --shadow-glow-or-strong: 0 0 24px rgba(229, 181, 71, 0.4);
+
+  /* --- Motion (signature easeOut) --- */
+  --ease-out-nakama: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 400ms;
+
+  /* --- Sidebar (pro space) --- */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+
+  /* --- Charts --- */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+/* ============================================
+   Nakama palette : dark mode uniquement
+   Mapping shadcn CSS vars → Nakama hex
+   ============================================ */
+:root {
+  --background: #0a0a0a;
+  --foreground: #f5f5f5;
+  --card: #131313;
+  --card-foreground: #f5f5f5;
+  --popover: #1c1c1c;
+  --popover-foreground: #f5f5f5;
+  --primary: #e5b547;
+  --primary-foreground: #0a0a0a;
+  --secondary: #131313;
+  --secondary-foreground: #f5f5f5;
+  --muted: #1c1c1c;
+  --muted-foreground: #6b6b6b;
+  --accent: #e5b547;
+  --accent-foreground: #0a0a0a;
+  --destructive: #f87171;
+  --border: #262626;
+  --input: #262626;
+  --ring: #e5b547;
+  --radius: 10px;
+
+  /* Tokens or signal */
+  --or-hover: #f4c757;
+  --or-glow: rgba(229, 181, 71, 0.25);
+  --or-glow-strong: rgba(229, 181, 71, 0.4);
+  --border-strong: #333333;
+
+  /* Charts : Nakama palette */
+  --chart-1: #e5b547;
+  --chart-2: #4ade80;
+  --chart-3: #fbbf24;
+  --chart-4: #60a5fa;
+  --chart-5: #f87171;
+
+  /* Sidebar : espace Pro */
+  --sidebar: #131313;
+  --sidebar-foreground: #f5f5f5;
+  --sidebar-primary: #e5b547;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #1c1c1c;
+  --sidebar-accent-foreground: #f5f5f5;
+  --sidebar-border: #262626;
+  --sidebar-ring: #e5b547;
+}
+
+/* Pas de .dark : on est toujours en dark mode */
+
+/* ============================================
+   Or signal — utility classes glow
+   ============================================ */
+.glow-or {
+  box-shadow: 0 0 24px var(--or-glow);
+}
+.glow-or-strong {
+  box-shadow: 0 0 24px var(--or-glow-strong);
+}
+.text-glow-or {
+  text-shadow: 0 0 20px var(--or-glow-strong);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================
+   Mobile app-feel utilities
+   ============================================ */
+
+/* Safe-area insets : pad les bottom navs sur iPhone notch/dynamic island */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+.h-safe-bottom {
+  height: env(safe-area-inset-bottom);
+}
+
+/* Smooth iOS-like scroll momentum */
+html,
+body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: none;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Disable touch callout / select sur les boutons (feel app) */
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+/* Tap haptic feel : à appliquer sur les éléments cliquables principaux */
+.nk-tap {
+  transition:
+    transform 0.12s var(--ease-out-nakama),
+    background 0.18s var(--ease-out-nakama);
+  touch-action: manipulation;
+}
+.nk-tap:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .nk-tap:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Mobile : pas de hover effect (évite les hover sticky sur tap) */
+@media (hover: none) {
+  .group\/card:hover .group-hover\/card\:scale-105,
+  .group\/step:hover .group-hover\/step\:scale-105 {
+    transform: none;
+  }
+}
+
+/* iOS : prevent rubber-band sur les containers fixed */
+.fixed-no-bounce {
+  position: fixed;
+  overscroll-behavior: contain;
+}
+
+/* ============================================
+   Skeleton shimmer
+   ============================================ */
+.nk-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(51, 51, 51, 0.18) 0%,
+    rgba(51, 51, 51, 0.45) 50%,
+    rgba(51, 51, 51, 0.18) 100%
+  );
+  background-size: 200% 100%;
+  animation: nk-skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes nk-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ============================================
+   Floating Action Button or — base mobile
+   ============================================ */
+.nk-fab {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(6rem + env(safe-area-inset-bottom));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #77530a,
+    #f4c757,
+    #77530a,
+    #77530a,
+    #f4c757,
+    #77530a
+  );
+  background-size: 250%;
+  background-position: left center;
+  color: var(--background);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    0 0 0 4px rgba(229, 181, 71, 0.12);
+  transition:
+    background-position 1s ease,
+    transform 0.15s ease;
+  touch-action: manipulation;
+}
+.nk-fab:hover {
+  background-position: right center;
+}
+.nk-fab:active {
+  transform: scale(0.96);
+}
+@media (min-width: 1024px) {
+  .nk-fab {
+    bottom: 2rem;
+  }
+}
+
+/* Custom vibe slider */
+.vibe-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-border);
+  outline: none;
+  position: relative;
+  z-index: 1;
+}
+
+.vibe-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-accent-gold);
+  border: 3px solid var(--background);
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px var(--color-accent-muted),
+    0 0 24px rgba(229, 181, 71, 0.25);
+  transition: transform 0.15s var(--ease-out-nakama);
+}
+
+.vibe-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.vibe-slider::-webkit-slider-thumb:active {
+  transform: scale(0.95);
+}
+
+.vibe-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--background);
+  border-radius: 50%;
+  background: var(--color-accent-gold);
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px var(--color-accent-muted),
+    0 0 24px rgba(229, 181, 71, 0.25);
+}
+
+/* ============================================
+   Nakama typographic utilities
+   Sentence case, tracking serré, leading court.
+   ============================================ */
+.nk-display {
+  font-size: clamp(40px, 6vw, 64px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.nk-h1 {
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.nk-h2 {
+  font-size: clamp(20px, 2.4vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.nk-h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.nk-body {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.nk-caption {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.nk-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.nk-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent-muted);
+}
+
+/* Hero radial gradient signature (or beige discret) */
+.nk-hero-bg {
+  background:
+    radial-gradient(900px 500px at 50% -10%, rgba(229, 181, 71, 0.1), transparent 60%),
+    radial-gradient(700px 400px at 100% 30%, rgba(229, 181, 71, 0.04), transparent 60%),
+    var(--background);
+}
+
+/* ============================================
+   Bouton or premium signature
+   Gradient or animé qui slide au hover, pill noir intérieur via ::before.
+   Hauteur/padding flexibles → respecte les size variants Button shadcn.
+   Usage direct : <button class="nk-btn">Label</button>
+   Ou via <Button variant="default"> qui hérite automatiquement.
+   ============================================ */
+.nk-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(
+    to right,
+    #77530a,
+    #f4c757,
+    #77530a,
+    #77530a,
+    #f4c757,
+    #77530a
+  );
+  background-size: 250%;
+  background-position: left center;
+  color: #f4c757 !important;
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 0 24px var(--or-glow);
+  transition:
+    background-position 1s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.nk-btn::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.842);
+  z-index: -1;
+}
+
+.nk-btn > * {
+  position: relative;
+  z-index: 0;
+}
+
+.nk-btn:hover {
+  background-position: right center;
+  box-shadow: 0 0 24px var(--or-glow-strong);
+}
+
+.nk-btn:active {
+  transform: scale(0.96);
+}
+
+.nk-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nk-btn:focus-visible {
+  outline: 2px solid #e5b547;
+  outline-offset: 2px;
+}
+
+/* ============================================
+   Lettre or brillante — affichée pendant la pause de la vidéo de fond.
+   Combinaison gradient or animé + halo + grossissement pulsé.
+   ============================================ */
+.nk-shine-letter {
+  display: inline-block;
+  font: inherit;
+  background: linear-gradient(
+    100deg,
+    #77530a 0%,
+    #e5b547 22%,
+    #f4c757 38%,
+    #fff5d4 50%,
+    #f4c757 62%,
+    #e5b547 78%,
+    #77530a 100%
+  );
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-shadow:
+    0 0 24px rgba(229, 181, 71, 0.4),
+    0 0 48px rgba(229, 181, 71, 0.18);
+  filter: drop-shadow(0 4px 18px rgba(229, 181, 71, 0.35));
+  /* shimmer = background-position seul, ne touche pas au transform → pas de conflit avec Framer Motion */
+  animation: nk-shine-shimmer 2.4s ease-in-out infinite;
+  transform-origin: center bottom;
+  will-change: background-position;
+}
+
+@keyframes nk-shine-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* ============================================
+   Spinner Nakama — page transitions
+   Usage : <div class="nk-spinner" aria-label="Chargement" role="status" />
+   ============================================ */
+.nk-spinner {
+  --size: 26px;
+  --first-block-clr: #e5b547;
+  --second-block-clr: #131313;
+  width: 84px;
+  height: 84px;
+  position: relative;
+}
+
+.nk-spinner::before,
+.nk-spinner::after {
+  box-sizing: border-box;
+  position: absolute;
+  content: '';
+  width: var(--size);
+  height: var(--size);
+  border-radius: 6px;
+}
+
+.nk-spinner::before {
+  top: 50%;
+  left: 50%;
+  background: var(--first-block-clr);
+  animation: nk-spinner-up 2.4s cubic-bezier(0, 0, 0.24, 1.21) infinite;
+}
+
+.nk-spinner::after {
+  top: calc(50% - var(--size));
+  left: calc(50% - var(--size));
+  background: var(--second-block-clr);
+  border: 1px solid #262626;
+  animation: nk-spinner-down 2.4s cubic-bezier(0, 0, 0.24, 1.21) infinite;
+}
+
+@keyframes nk-spinner-up {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(-100%) translateY(-100%);
+  }
+  75% {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes nk-spinner-down {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(100%);
+  }
+  50% {
+    transform: translateX(100%) translateY(100%);
+  }
+  75% {
+    transform: translateY(100%);
+  }
+}

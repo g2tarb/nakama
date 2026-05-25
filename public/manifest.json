@@ -1,0 +1,34 @@
+{
+  "name": "Nakama — Trouve ton coach sportif",
+  "short_name": "Nakama",
+  "description": "Plateforme de matching comportemental entre sportifs et coachs sportifs.",
+  "start_url": "/accueil",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "lang": "fr-FR",
+  "categories": ["sports", "lifestyle", "health"],
+  "icons": [
+    {
+      "src": "/logos/nakama-primaire.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon",
+      "sizes": "32x32",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-icon",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": []
+}
