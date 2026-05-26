@@ -619,3 +619,24 @@ a {
     transform: translateY(100%);
   }
 }
+
+/* ─── Logo auto-switch selon le fond (clair / sombre) ─── */
+/* Par défaut l'app est en dark mode forcé : on affiche le logo blanc.
+   La version noire est cachée mais reste dans le DOM pour les contextes
+   à fond clair (emails, modales blanches via classe .bg-light). */
+.logo-on-dark {
+  display: block;
+}
+.logo-on-light {
+  display: none;
+}
+
+/* Sur un parent `.bg-light` (carte blanche, modal, etc.) : bascule en noir */
+.bg-light .logo-on-dark,
+[data-theme='light'] .logo-on-dark {
+  display: none;
+}
+.bg-light .logo-on-light,
+[data-theme='light'] .logo-on-light {
+  display: block;
+}
