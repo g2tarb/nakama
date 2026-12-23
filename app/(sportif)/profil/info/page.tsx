@@ -30,7 +30,7 @@ export default async function ProfilInfoPage() {
     return (
       <div className="mx-auto w-full max-w-[480px] px-4 py-6 md:max-w-[640px] lg:max-w-[960px]">
         <EmptyState
-          icon={User}
+          icon={<User />}
           title="Profil incomplet"
           description="Termine ton onboarding pour personnaliser ton profil."
           cta={{ label: 'Compléter mon profil', href: '/inscription/sportif' }}

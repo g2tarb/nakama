@@ -77,7 +77,7 @@ export function PendingRequests({ initial }: { initial: PendingRequest[] }) {
           Nouvelles demandes
         </h3>
         <EmptyState
-          icon={Inbox}
+          icon={<Inbox />}
           title="Boîte vide"
           description="Tes nouveaux clients apparaîtront ici dès leur première demande."
           className="py-10"

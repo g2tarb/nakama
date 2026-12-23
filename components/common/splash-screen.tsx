@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 
 const LETTERS = ['N', 'A', 'K', 'A', 'M', 'A'];
@@ -8,6 +9,8 @@ const TOTAL_DURATION_MS = 3000;
 const STORAGE_KEY = 'nakama_splash_seen';
 
 export function SplashScreen() {
+  // L'accueil a sa propre entrée en scène : pas de splash par-dessus.
+  const surAccueil = usePathname() === '/';
   // SSR-safe : on suppose visible jusqu'à ce que le client confirme le contraire
   const [visible, setVisible] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -17,19 +20,20 @@ export function SplashScreen() {
     // Affiche uniquement à la 1ère entrée par session (pas au refresh ni navigation interne)
     const alreadySeen =
       typeof window !== 'undefined' && sessionStorage.getItem(STORAGE_KEY) === '1';
-    if (alreadySeen) {
+    if (surAccueil) sessionStorage.setItem(STORAGE_KEY, '1');
+    if (alreadySeen || surAccueil) {
       setVisible(false);
       return;
     }
     sessionStorage.setItem(STORAGE_KEY, '1');
     const t = setTimeout(() => setVisible(false), TOTAL_DURATION_MS);
     return () => clearTimeout(t);
-  }, []);
+  }, [surAccueil]);
 
   // Évite le flash hydratation : on rend le splash en SSR mais transparent jusqu'au mount
   return (
     <AnimatePresence>
-      {visible && (
+      {visible && !surAccueil && (
         <motion.div
           key="splash"
           initial={{ opacity: mounted ? 1 : 0 }}

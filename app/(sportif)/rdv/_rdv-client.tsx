@@ -133,7 +133,7 @@ export function RdvClient({ seances }: { seances: RdvSeance[] }) {
             {filtered.length === 0 ? (
               filter === 'venir' ? (
                 <EmptyState
-                  icon={CalendarDays}
+                  icon={<CalendarDays />}
                   title="Aucune séance à venir"
                   description="Trouve un coach qui te correspond et réserve ta première séance."
                   cta={{
@@ -143,7 +143,7 @@ export function RdvClient({ seances }: { seances: RdvSeance[] }) {
                 />
               ) : (
                 <EmptyState
-                  icon={Clock}
+                  icon={<Clock />}
                   title="Aucune séance passée"
                   description="Ton historique apparaîtra ici une fois tes premières séances terminées."
                 />

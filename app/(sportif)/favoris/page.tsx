@@ -10,7 +10,7 @@ export default function FavorisPage() {
         <h1 className="nk-h1 text-text-primary mt-1.5 tracking-[-0.02em]">Mes favoris</h1>
       </header>
       <EmptyState
-        icon={Heart}
+        icon={<Heart />}
         title="Aucun favori"
         description="Ajoute des coachs à tes favoris depuis leur fiche pour les retrouver facilement."
         cta={{ label: 'Découvrir les coachs', href: '/accueil' }}

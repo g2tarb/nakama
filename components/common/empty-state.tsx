@@ -1,22 +1,23 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import type { LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
 /**
  * EmptyState — état vide illustré pour les listes.
  * Icône large dans un anneau gradient or qui tourne, halo doré, animations spring.
+ * `icon` est un élément (`<Bell />`) : une page serveur ne peut pas passer un composant.
  */
 export function EmptyState({
-  icon: Icon,
+  icon,
   title,
   description,
   cta,
   className,
 }: {
-  icon?: LucideIcon;
+  icon?: ReactNode;
   title: string;
   description?: string;
   cta?: { label: string; onClick?: () => void; href?: string };
@@ -29,7 +30,7 @@ export function EmptyState({
         className,
       )}
     >
-      {Icon && (
+      {icon && (
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
@@ -50,8 +51,8 @@ export function EmptyState({
               padding: 2,
             }}
           >
-            <div className="bg-card flex h-full w-full items-center justify-center rounded-full">
-              <Icon size={26} className="text-accent-gold" strokeWidth={1.7} />
+            <div className="bg-card text-accent-gold flex h-full w-full items-center justify-center rounded-full [&>svg]:size-[26px] [&>svg]:stroke-[1.7]">
+              {icon}
             </div>
           </motion.div>
         </motion.div>

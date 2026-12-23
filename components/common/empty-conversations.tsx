@@ -8,7 +8,7 @@ import { EmptyState } from './empty-state';
 export function EmptyConversations({ role }: { role: 'sportif' | 'pro' | null }) {
   return (
     <EmptyState
-      icon={MessageCircle}
+      icon={<MessageCircle />}
       title="Aucune conversation"
       description={
         role === 'pro'

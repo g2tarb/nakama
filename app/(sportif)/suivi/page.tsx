@@ -10,7 +10,7 @@ export default function SuiviPage() {
         <h1 className="nk-h1 text-text-primary mt-1.5 tracking-[-0.02em]">Mon suivi</h1>
       </header>
       <EmptyState
-        icon={TrendingUp}
+        icon={<TrendingUp />}
         title="Pas encore de données"
         description="Ton suivi (poids, charge, ressentis) apparaîtra ici après quelques séances avec ton coach."
         cta={{ label: 'Trouver mon coach', href: '/accueil' }}

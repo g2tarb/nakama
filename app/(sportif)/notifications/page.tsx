@@ -14,7 +14,7 @@ export default function NotificationsPage() {
         </h1>
       </header>
       <EmptyState
-        icon={Bell}
+        icon={<Bell />}
         title="Tout est calme"
         description="Tu seras notifié ici à chaque confirmation, rappel ou message important."
       />

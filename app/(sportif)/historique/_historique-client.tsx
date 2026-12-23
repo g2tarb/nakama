@@ -72,7 +72,7 @@ export default function HistoriquePage({
 
         {list.length === 0 ? (
           <EmptyState
-            icon={History}
+            icon={<History />}
             title="Aucune séance terminée"
             description="Ton historique apparaîtra ici une fois tes premières séances effectuées."
             cta={{ label: 'Réserver maintenant', href: '/accueil' }}

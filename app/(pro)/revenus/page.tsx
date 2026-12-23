@@ -55,7 +55,7 @@ export default async function RevenusPage({
           <h1 className="nk-h1 text-text-primary mt-1.5 tracking-[-0.02em]">Revenus</h1>
         </header>
         <EmptyState
-          icon={TrendingUp}
+          icon={<TrendingUp />}
           title="Pas encore de revenus"
           description="Tes premières séances terminées feront apparaître ici ton chiffre d'affaires détaillé."
         />

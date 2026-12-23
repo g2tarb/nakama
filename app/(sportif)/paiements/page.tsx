@@ -10,7 +10,7 @@ export default function PaiementsPage() {
         <h1 className="nk-h1 text-text-primary mt-1.5 tracking-[-0.02em]">Paiements</h1>
       </header>
       <EmptyState
-        icon={CreditCard}
+        icon={<CreditCard />}
         title="Aucun paiement"
         description="Tes factures et moyens de paiement apparaîtront ici dès ta première séance réservée."
       />
