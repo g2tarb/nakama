@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Archivo } from 'next/font/google';
@@ -6,6 +6,7 @@ import { Archivo } from 'next/font/google';
 import { pros } from '@/lib/mock-data';
 
 import { coachsPourAccueil } from './donnees';
+import { Kanji } from './kanji';
 import { Lanceur } from './lanceur';
 import { BUDGETS, DEPART, LIEUX, OBJECTIFS, SPORTS } from './reglages';
 
@@ -48,14 +49,17 @@ const PILIERS = [
 
 const ETAPES = [
   {
+    photo: 'dis',
     titre: 'Dis-nous comment tu fonctionnes',
     texte: 'Trois curseurs à glisser. Pas de questionnaire interminable.',
   },
   {
+    photo: 'decouvre',
     titre: 'Découvre tes Nakamas',
     texte: 'On te montre les coachs qui te ressemblent, avec leur prix et leur distance.',
   },
   {
+    photo: 'reserve',
     titre: 'Réserve ta première séance',
     texte: 'Tu choisis un créneau. Tu peux annuler sans frais jusqu’à 24\u00a0h avant.',
   },
@@ -76,6 +80,40 @@ const AVANTAGES_PRO = [
   },
 ];
 
+const ENTRAIDE = [
+  {
+    photo: 'releve',
+    alt: 'Un coach tend la main à une sportive assise au sol et la relève',
+    titre: 'Il te relève',
+    texte: 'Un jour sans, ça arrive. Il adapte la séance et tu repars.',
+  },
+  {
+    photo: 'compte',
+    alt: 'Une coach allongée face à son sportif en gainage compte avec lui',
+    titre: 'Il compte avec toi',
+    texte: 'Il voit chaque progrès, même ceux que tu ne vois pas.',
+  },
+  {
+    photo: 'court',
+    alt: 'Une femme aux cheveux blancs et son coach courent côte à côte au lever du jour',
+    titre: 'Il court à ton rythme',
+    texte: 'À 20 ans ou à 62 ans, c’est lui qui règle son pas sur le tien.',
+  },
+];
+
+/** Deux rangées de visages, coachs et sportifs mélangés. */
+const visages = pros.map((pro) => pro.photo);
+const RANGEES = [
+  [...visages.slice(0, 9), '/images/sportifs/chloe.webp', ...visages.slice(9, 18)],
+  [
+    ...visages.slice(18, 24),
+    '/images/sportifs/sophie.webp',
+    ...visages.slice(24, 32),
+    '/images/sportifs/mehdi.webp',
+    ...visages.slice(32, 36),
+  ],
+];
+
 function Choix({ id, cle, nom }: { id: string; cle: keyof typeof DEPART; nom: string }) {
   return (
     <select id={id} data-k={cle} aria-label={nom} defaultValue={DEPART[cle]}>
@@ -88,12 +126,23 @@ function Choix({ id, cle, nom }: { id: string; cle: keyof typeof DEPART; nom: st
   );
 }
 
-/** Un mot découpé en lettres, pour les faire bouger une par une. */
+/** Un texte découpé en lettres, pour les faire bouger une par une sans couper les mots. */
 function Lettres({ mot }: { mot: string }) {
-  return [...mot].map((lettre, i) => (
-    <span key={i} style={{ '--i': i } as CSSProperties}>
-      {lettre === ' ' ? '\u00a0' : lettre}
-    </span>
+  let rang = 0;
+  return mot.split(' ').map((bloc, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      <span className="bloc">
+        {[...bloc].map((lettre) => {
+          const n = rang++;
+          return (
+            <span key={n} className="l" style={{ '--i': n } as CSSProperties}>
+              {lettre}
+            </span>
+          );
+        })}
+      </span>
+    </Fragment>
   ));
 }
 
@@ -108,6 +157,7 @@ export function AccueilImmersif() {
         Aller à la liste des coachs
       </a>
       <div className="entree" id="entree" aria-hidden="true">
+        <Kanji className="sceau" />
         <p>
           <Lettres mot="NAKAMA" />
         </p>
@@ -132,6 +182,9 @@ export function AccueilImmersif() {
           />
         </a>
         <nav aria-label="Navigation principale">
+          <a href="#esprit" className="large tard">
+            L’esprit
+          </a>
           <a href="#etapes" className="large">
             Comment ça marche
           </a>
@@ -176,6 +229,7 @@ export function AccueilImmersif() {
                   Trouve le{' '}
                   <span className="nk" id="nk">
                     <Lettres mot="Nakama" />
+                    <Kanji />
                   </span>{' '}
                   qui
                 </span>
@@ -186,13 +240,14 @@ export function AccueilImmersif() {
                 </span>
               </h1>
               <p>
-                Ton Nakama, c’est le coach sportif qui te correspond. Glisse les trois
-                points blancs, on te le trouve.
+                Nakama veut dire «&nbsp;compagnon&nbsp;» en japonais. Glisse les trois
+                points blancs, on trouve le tien.
               </p>
             </div>
 
             <div className="meilleur">
-              <p className="lab">Le coach qu’il te faut</p>
+              <span className="visage" data-visage="" aria-hidden="true"></span>
+              <p className="lab">Ton meilleur coach</p>
               <strong data-top="nom"></strong>
               <p className="pct">
                 <span className="od grand" data-od="tot" data-suf={'\u00a0%'}></span>
@@ -306,6 +361,59 @@ export function AccueilImmersif() {
           </div>
         </section>
 
+        <section id="esprit" aria-label="L’esprit nakama">
+          <div className="fixe">
+            <canvas
+              id="mot"
+              data-large="/images/nakama/cercle.webp"
+              data-haut="/images/nakama/cercle-haut.webp"
+              role="img"
+              aria-label="仲間, le mot nakama en japonais. À travers ses traits, un cercle d’amis qui se tiennent par les épaules."
+            ></canvas>
+            <div className="sens" aria-hidden="true">
+              <p>
+                <b>naka</b> le lien
+              </p>
+              <p>
+                <b>ma</b> entre nous
+              </p>
+            </div>
+            <div className="def">
+              <h2>Nakama veut dire compagnon</h2>
+              <p>
+                C’est du japonais. Un nakama est dans ton équipe : il t’aide, il t’attend,
+                et il fête tes progrès avec toi.
+              </p>
+            </div>
+            <div className="ensemble">
+              <h2>Ici, on avance ensemble</h2>
+              <p>Ton coach est dans l’équipe. Toi aussi.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="entraide" className="plein">
+          <div className="large2">
+            <h2>Un nakama, ça fait quoi&nbsp;?</h2>
+          </div>
+          <ul className="trio" id="trio">
+            {ENTRAIDE.map((geste) => (
+              <li key={geste.photo}>
+                <div className="photo">
+                  <Image
+                    src={`/images/nakama/${geste.photo}.webp`}
+                    alt={geste.alt}
+                    fill
+                    sizes="(max-width: 820px) 100vw, 42vw"
+                  />
+                </div>
+                <h3>{geste.titre}</h3>
+                <p>{geste.texte}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section id="etapes" className="plein">
           <div className="large2">
             <h2>Trois étapes, pas une de plus</h2>
@@ -314,7 +422,7 @@ export function AccueilImmersif() {
                 <li key={etape.titre} className={i === 0 ? 'actif' : undefined}>
                   <div className="photo">
                     <Image
-                      src={`/images/etapes/etape-${i + 1}.webp`}
+                      src={`/images/etapes/${etape.photo}.webp`}
                       alt=""
                       fill
                       sizes="(max-width: 820px) 100vw, 50vw"
@@ -368,7 +476,8 @@ export function AccueilImmersif() {
                 <Choix id="bud2" cle="bud" nom="Budget par heure" />
               </div>
               <p className="note">
-                Coachs d’exemple, tirés des données de démonstration de Nakama.
+                Coachs d’exemple, tirés des données de démonstration de Nakama. Portraits
+                d’illustration.
               </p>
             </div>
             <ol
@@ -394,6 +503,7 @@ export function AccueilImmersif() {
             <div className="scene3d">
               <div className="carte" id="carte">
                 <div className="face av">
+                  <span className="visage" data-visage="" aria-hidden="true"></span>
                   <Image src="/logos/nakama-noir.svg" alt="" width={78} height={78} />
                   <div>
                     <strong data-top="nom"></strong>
@@ -406,6 +516,21 @@ export function AccueilImmersif() {
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section id="equipe" className="plein">
+          <div className="large2">
+            <h2>Coachs et sportifs, même équipe</h2>
+          </div>
+          <div className="mur" id="mur" aria-hidden="true">
+            {RANGEES.map((rangee, i) => (
+              <div key={i}>
+                {rangee.map((photo) => (
+                  <Image key={photo} src={photo} alt="" width={190} height={190} />
+                ))}
+              </div>
+            ))}
           </div>
         </section>
 
@@ -559,7 +684,14 @@ export function AccueilImmersif() {
               </p>
               <div className="fiche">
                 <div className="f-tete">
-                  <span className="rond">TL</span>
+                  <span className="visage">
+                    <Image
+                      src="/images/sportifs/thomas.webp"
+                      alt=""
+                      width={96}
+                      height={96}
+                    />
+                  </span>
                   <div>
                     <strong>Thomas Leroy</strong>
                     <span>28 ans, fitness et running, exemple de fiche</span>
@@ -615,6 +747,7 @@ export function AccueilImmersif() {
                   <Lettres mot="Rejoins l’espace pro" />
                 </span>
               </h2>
+              <p className="devise">Sois le nakama de quelqu’un.</p>
               <ul>
                 {AVANTAGES_PRO.map((avantage) => (
                   <li key={avantage.titre}>
@@ -632,6 +765,10 @@ export function AccueilImmersif() {
           <footer>
             <div className="large2">
               <Image src="/logos/nakama-noir.svg" alt="Nakama" width={78} height={78} />
+              <p className="racine">
+                <Kanji />
+                Nakama, «&nbsp;compagnon&nbsp;» en japonais
+              </p>
               <nav aria-label="Pied de page">
                 <a href="#reglages">Trouver un coach</a>
                 <a href="#tarif">Prix</a>
@@ -647,9 +784,9 @@ export function AccueilImmersif() {
       </main>
 
       <div className="quai" id="quai" inert>
-        <span className="rond sm" data-top="ini"></span>
+        <span className="visage" data-visage="" aria-hidden="true"></span>
         <div className="qui">
-          <strong data-top="nom"></strong>
+          <strong data-top="prenom"></strong>
           <span data-top="tot2"></span>
         </div>
         <button type="button" className="bt or" data-resa="0">

@@ -330,7 +330,53 @@ export function demarre(canvas, N, doux) {
     x1: 14,
     th0: Math.PI / 2,
   }));
-  const portes = [0, 1, 2].map(() => fonte());
+  // Le visage du coach remplit le trou du disque, puis s'ouvre en iris quand la pile arrive.
+  const gV = new T.CircleGeometry(0.632, 72);
+  gV.rotateX(-Math.PI / 2);
+  const images = new T.TextureLoader();
+  const visage = (d) => {
+    d.u = { carte: { value: null }, ouvre: { value: 0 }, jour: { value: 0 } };
+    const e = new T.Mesh(
+      gV,
+      new T.ShaderMaterial({
+        uniforms: d.u,
+        transparent: true,
+        vertexShader:
+          'varying vec2 p; void main(){ p = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: [
+          'uniform sampler2D carte; uniform float ouvre; uniform float jour; varying vec2 p;',
+          'void main(){',
+          '  float d = distance(p, vec2(0.5)) * 2.0;',
+          '  float f = fwidth(d);',
+          '  float a = smoothstep(ouvre - f, ouvre + f, d);',
+          '  if (a < 0.01) discard;',
+          '  vec3 c = texture2D(carte, (p - 0.5) * 0.9 + vec2(0.5, 0.515)).rgb;',
+          '  float bord = 1.0 - smoothstep(ouvre + 0.05 - f, ouvre + 0.05 + f, d);',
+          '  c = mix(c, vec3(0.78, 0.46, 0.063), bord * step(0.002, ouvre));',
+          '  gl_FragColor = vec4(c * jour, a);',
+          '  #include <colorspace_fragment>',
+          '}',
+        ].join('\n'),
+      }),
+    );
+    e.visible = false;
+    d.m.add(e);
+    return Object.assign(d, { visage: e, photo: '' });
+  };
+  const montre = (d, url) => {
+    if (d.photo === url) return;
+    d.photo = url;
+    images.load(url, (t) => {
+      if (d.photo !== url || N.signal.aborted) return t.dispose();
+      t.colorSpace = T.SRGBColorSpace;
+      t.anisotropy = 8;
+      d.u.carte.value?.dispose();
+      d.u.carte.value = t;
+      d.visage.visible = true;
+      sale = 4;
+    });
+  };
+  const portes = [0, 1, 2].map(() => visage(fonte()));
   const palets = [0, 1, 2].map(() => {
     const m = new T.Mesh(gP, mP);
     m.castShadow = m.receiveShadow = true;
@@ -498,7 +544,10 @@ export function demarre(canvas, N, doux) {
     if (N.change && N.entre) {
       N.change = false;
       roule(N.top[0].vibe, N.top[0].score.tot, now);
-      N.top.slice(0, 3).forEach((c, i) => grave(portes[2 - i], c.nom, c.score.tot));
+      N.top.slice(0, 3).forEach((c, i) => {
+        grave(portes[2 - i], c.nom, c.score.tot);
+        montre(portes[2 - i], c.photo);
+      });
       sale = 4;
     }
     if (intro < 2 && N.entre) {
@@ -652,6 +701,10 @@ export function demarre(canvas, N, doux) {
       d.g.visible = h > 0.1 && !(i === 2 && s > 0.035);
       d.a.rotation.y = -Math.PI / 2;
       d.g.scale.setScalar(R);
+      const reste = PORTES[i] - xs;
+      d.u.ouvre.value = 1.02 * (1 - ss(1.7, 3.5, reste));
+      d.u.jour.value = 1 - 0.9 * ss(9, 26, reste);
+      d.visage.visible = !!d.u.carte.value && d.u.ouvre.value < 1;
       d.i.rotation.set(th + w[0], 0, w[1]);
       d.g.position.set(
         PORTES[i] + R * Math.cos(th),
@@ -802,6 +855,7 @@ export function demarre(canvas, N, doux) {
       o.geometry?.dispose();
       [o.material].flat().forEach((m) => {
         m?.map?.dispose();
+        m?.uniforms?.carte?.value?.dispose();
         m?.dispose();
       });
     });

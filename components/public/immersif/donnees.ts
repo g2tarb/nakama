@@ -68,6 +68,7 @@ export interface CoachAccueil {
   nom: string;
   prenom: string;
   initiales: string;
+  photo: string;
   metier: string;
   sports: string[];
   ville: string;
@@ -101,6 +102,7 @@ export function coachsPourAccueil(pros: Pro[]): CoachAccueil[] {
         nom: `${pro.prenom} ${nom}`,
         prenom: pro.prenom,
         initiales: `${pro.prenom.charAt(0)}${nom.charAt(0)}`,
+        photo: pro.photo,
         metier: METIERS[pro.specialite],
         sports: pro.sports,
         ville: pro.ville,

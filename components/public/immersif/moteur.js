@@ -4,6 +4,7 @@ import {
   OBJECTIFS as OBJ,
   SPORTS as SPO,
 } from './reglages';
+import { TRAITS as SIGNES } from './traits';
 
 /**
  * Moteur de l'accueil : réglages, barème, classement, réservation, bascule vers l'espace coach.
@@ -18,6 +19,7 @@ export function demarreAccueil(racine, COACHS) {
   const html = racine,
     style = getComputedStyle(racine),
     doux = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
     ss = (a, b, x) => {
       x = clamp((x - a) / (b - a));
@@ -101,7 +103,8 @@ export function demarreAccueil(racine, COACHS) {
   ];
   const traits = (c) =>
     c.vibe.map((x, i) => TRAITS[i][x <= 4 ? 0 : x >= 7 ? 2 : 1]).join(', ');
-  const ini = (c) => c.initiales,
+  const photo = (c, cote) =>
+      '<img src="' + h(c.photo) + '" alt="" width="' + cote + '" height="' + cote + '">',
     sports = (c) =>
       c.sports
         .filter((x) => x !== 'autre')
@@ -208,6 +211,10 @@ export function demarreAccueil(racine, COACHS) {
         nom =
           lui && !N.touche ? (innerWidth < 380 ? 'Glisse' : 'Toi, glisse-moi') : 'Toi';
       if (a.textContent !== nom) a.textContent = nom;
+      // Mêmes réglages que le coach : les deux étiquettes n'en font plus qu'une.
+      const pareil = lui && N.touche && S.v[0] === liste[0]?.vibe[0],
+        prenom = (pareil ? 'Toi et ' : '') + (liste[0]?.prenom ?? '');
+      if (b.textContent !== prenom) b.textContent = prenom;
       const met = (e, p, x) => {
         e.style.opacity = p ? p.o : 0;
         if (!p || p.o < 0.01) return;
@@ -218,6 +225,11 @@ export function demarreAccueil(racine, COACHS) {
       if (!lui) {
         met(a, toi, toi.x);
         met(b, null);
+        return;
+      }
+      if (pareil) {
+        met(a, null);
+        met(b, lui, lui.x);
         return;
       }
       const inverse = lui.x < toi.x,
@@ -245,6 +257,7 @@ export function demarreAccueil(racine, COACHS) {
       t: haut($('#traversee')),
       s: haut($('#score')),
       f: haut($('#film')),
+      n: haut($('#esprit')),
       e: haut($('#etapes')),
       m: haut($('#matchs')),
       p: haut($('#tarif')),
@@ -307,14 +320,34 @@ export function demarreAccueil(racine, COACHS) {
       T = {
         nom: c.nom,
         prenom: c.prenom,
-        ini: ini(c),
+
         pct: x.tot + '\u00a0%',
-        tot2: x.tot + '\u00a0% compatible avec toi',
+        tot2: x.tot + '\u00a0% compatible',
         quoi: sports(c) + '. Dès ' + c.prix + '\u00a0€, ' + loin(x.km) + '.',
         metier: c.metier + ', ' + c.annees + ' ans d’expérience',
       };
     $$('[data-top]').forEach((e) => {
       e.textContent = T[e.dataset.top];
+    });
+    $$('[data-visage]').forEach((e) => {
+      if (e.dataset.visage === c.photo) return;
+      const premier = !e.dataset.visage;
+      e.dataset.visage = c.photo;
+      e.insertAdjacentHTML('beforeend', photo(c, 96));
+      const nouveau = e.lastElementChild,
+        fini = () => [...e.children].slice(0, -1).forEach((o) => o.remove()),
+        a =
+          !premier &&
+          anime(
+            nouveau,
+            [
+              { clipPath: 'circle(0% at 50% 50%)', transform: 'scale(1.25)' },
+              { clipPath: 'circle(72% at 50% 50%)', transform: 'none' },
+            ],
+            { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' },
+          );
+      if (a) a.onfinish = fini;
+      else fini();
     });
     ods('tot', x.tot);
     $$('[data-p]').forEach((e, i) => {
@@ -390,8 +423,8 @@ export function demarreAccueil(racine, COACHS) {
         e = document.createElement('li');
         e.dataset.id = c.id;
         e.innerHTML =
-          '<button type="button" class="ligne"><span class="rond" aria-hidden="true">' +
-          h(ini(c)) +
+          '<button type="button" class="ligne"><span class="visage" aria-hidden="true">' +
+          photo(c, 58) +
           '</span><span><strong>' +
           h(c.nom) +
           '</strong><span class="m"></span></span><span class="tr"></span><span class="pc"></span></button>';
@@ -753,7 +786,9 @@ export function demarreAccueil(racine, COACHS) {
       t +
       '</label>';
     dlg.innerHTML =
-      '<form class="r"><div class="r-tete"><div><h2 id="r-nom">' +
+      '<form class="r"><div class="r-tete"><span class="visage" aria-hidden="true">' +
+      photo(c, 76) +
+      '</span><div><h2 id="r-nom">' +
       h(c.nom) +
       '</h2><p>' +
       c.score.tot +
@@ -831,7 +866,13 @@ export function demarreAccueil(racine, COACHS) {
     dlg.innerHTML =
       '<div class="r fini"><div class="r-tete"><span></span><button type="button" class="ferme" aria-label="Fermer">' +
       X +
-      '</button></div><div class="rdv"><svg viewBox="0 0 520 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Le disque du coach roule vers toi et s’arrête à côté"><path d="M-400 180H920" stroke="#E5B547" stroke-width="10"/><circle id="toi" cx="180" cy="141" r="34" fill="#F5F5F5"/><g id="lui"><g><circle r="52" fill="none" stroke="#E5B547" stroke-width="26"/><path d="M0-62V-42" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/></g></g></svg></div><h2 id="r-nom" tabindex="-1">C’est envoyé à ' +
+      '</button></div><div class="rdv"><svg viewBox="0 0 520 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Le disque du coach roule vers toi et s’arrête à côté"><path d="M-400 180H920" stroke="#E5B547" stroke-width="10"/><circle id="toi" cx="180" cy="141" r="34" fill="#F5F5F5"/><g id="lui"><g><clipPath id="rond"><circle r="41"/></clipPath><image href="' +
+      h(c.photo) +
+      '" x="-44" y="-41" width="88" height="88" clip-path="url(#rond)"/><circle r="52" fill="none" stroke="#E5B547" stroke-width="26"/><path d="M0-62V-42" stroke="#0A0A0A" stroke-width="7" stroke-linecap="round"/></g></g></svg><svg id="sceau" viewBox="-20 100 2000 800" fill="#E5B547" aria-hidden="true"><path d="' +
+      SIGNES.naka +
+      '"/><path transform="translate(1000)" d="' +
+      SIGNES.ma +
+      '"/></svg></div><h2 id="r-nom" tabindex="-1">C’est envoyé à ' +
       h(c.prenom) +
       '.</h2><p class="gros">' +
       q +
@@ -863,6 +904,20 @@ export function demarreAccueil(racine, COACHS) {
       $('#toi'),
       [{ transform: 'none' }, { transform: 'translateX(-9px)' }, { transform: 'none' }],
       { duration: 420, delay: 1010, easing: 'ease-out', fill: 'none' },
+    );
+    // Toi à côté de ton coach : le mot se pose quand les deux se touchent.
+    anime(
+      $('#sceau'),
+      [
+        { opacity: 0, transform: 'scale(1.7) rotate(-6deg)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      {
+        duration: 380,
+        delay: 1080,
+        easing: 'cubic-bezier(.3,1.5,.5,1)',
+        fill: 'backwards',
+      },
     );
     $('.ferme', dlg).onclick = $('#r-fin').onclick = () => dlg.close();
     $('#r-nom').focus();
@@ -905,6 +960,108 @@ export function demarreAccueil(racine, COACHS) {
     };
   }
 
+  /* ---------- 仲間 : deux signes se rejoignent, le groupe apparaît dedans, on entre ---------- */
+  const mot = $('#mot'),
+    trio = $('#trio'),
+    mur = $('#mur'),
+    esprit = $('#esprit'),
+    plume = mot.getContext('2d'),
+    signes = [new Path2D(SIGNES.naka), new Path2D(SIGNES.ma)],
+    PILIER = [143, 500, 190, 730]; // le montant gauche de 間 : c'est par lui qu'on entre
+  let cercle = null,
+    source = '',
+    vuMot = -1,
+    tourne = false;
+  function dessine(p) {
+    const W = mot.clientWidth,
+      H = mot.clientHeight,
+      dpr = Math.min(2, devicePixelRatio || 1),
+      debout = W < 821 && H > W;
+    if (mot.width !== Math.round(W * dpr) || mot.height !== Math.round(H * dpr)) {
+      mot.width = Math.round(W * dpr);
+      mot.height = Math.round(H * dpr);
+    }
+    const url = debout ? mot.dataset.haut : mot.dataset.large;
+    if (source !== url) {
+      source = url;
+      const im = new Image();
+      im.onload = () => {
+        if (source !== url || signal.aborted) return;
+        cercle = im;
+        vuMot = -1;
+        suitMot();
+      };
+      im.src = url;
+    }
+    // Au Japon le mot se lit aussi de haut en bas : c'est le sens du téléphone.
+    const suivant = debout ? [0, 800] : [1000, 0],
+      [bl, bh, bx, by] = debout ? [978, 1575, 478, 895] : [1970, 770, 974, 499],
+      e = Math.min((W * (debout ? 0.56 : 0.58)) / bl, (H * (debout ? 0.4 : 0.37)) / bh),
+      my = H * (debout ? 0.35 : 0.36),
+      ecart = (1 - clamp(p / 0.17)) ** 3 * (debout ? H : W) * 0.62,
+      z = ss(0.56, 0.86, p),
+      K = 1.12 * Math.max(W / (PILIER[2] * e), H / (PILIER[3] * e)),
+      k = Math.exp(z * Math.log(K)),
+      fx = suivant[0] + PILIER[0],
+      fy = suivant[1] + PILIER[1],
+      vers = ss(0, 0.7, z),
+      px = lerp(W / 2 + (fx - bx) * e, W / 2, vers),
+      py = lerp(my + (fy - by) * e, H / 2, vers),
+      c = plume;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, W, H);
+    c.save();
+    if (z < 1 || !cercle) {
+      const deux = new Path2D();
+      signes.forEach((s, i) => {
+        const o = (i ? 1 : -1) * ecart,
+          x = px + (i * suivant[0] - fx) * e * k + (debout ? 0 : o),
+          y = py + (i * suivant[1] - fy) * e * k + (debout ? o : 0);
+        deux.addPath(s, new DOMMatrix([e * k, 0, 0, e * k, x, y]));
+      });
+      c.clip(deux);
+    }
+    if (cercle) {
+      const r = Math.max(W / cercle.width, H / cercle.height) * lerp(1.16, 1, z),
+        w = cercle.width * r,
+        g = cercle.height * r;
+      c.drawImage(cercle, (W - w) / 2, (H - g) / 2, w, g);
+    }
+    const plein = cercle ? 1 - ss(0.4, 0.53, p) : 1,
+      nuit = ss(0.88, 0.95, p) * 0.66;
+    if (plein) {
+      c.globalAlpha = plein;
+      c.fillStyle = '#E5B547';
+      c.fillRect(0, 0, W, H);
+      c.globalAlpha = 1;
+    }
+    if (nuit) {
+      c.fillStyle = 'rgba(10,10,10,' + nuit + ')';
+      c.fillRect(0, 0, W, H);
+    }
+    c.restore();
+    pose(esprit, 'x', bl * e);
+    pose(esprit, 'y', my + (bh * e) / 2);
+    pose(esprit, 's', ss(0.15, 0.2, p) * (1 - ss(0.38, 0.43, p)));
+    pose(esprit, 'n', ss(0.2, 0.27, p) * (1 - ss(0.5, 0.56, p)));
+    pose(esprit, 'g', ss(0.9, 0.97, p));
+  }
+  function suitMot() {
+    if (tourne) return;
+    tourne = true;
+    const image = () => {
+      if (signal.aborted) return;
+      let but = clamp((scrollY - L.n + L.v * 0.32) / (L.v * 3.32));
+      if (doux) but = but < 0.62 ? 0.32 : 1;
+      if (vuMot < 0 || doux || Math.abs(but - vuMot) < 0.0004) vuMot = but;
+      else vuMot += (but - vuMot) * 0.16;
+      dessine(vuMot);
+      if (vuMot === but) tourne = false;
+      else requestAnimationFrame(image);
+    };
+    requestAnimationFrame(image);
+  }
+
   /* ---------- Scroll du DOM : bascule, carte, quai, en-tête ---------- */
   const carte = $('#carte');
   let dos = false,
@@ -940,6 +1097,14 @@ export function demarreAccueil(racine, COACHS) {
     const r = carte.getBoundingClientRect();
     if (r.top < v && r.bottom > 0) carteTourne();
     if (y > L.e - v && y < L.m) etapeAuScroll();
+    if (y > L.n - v * 1.5 && y < L.n + v * 4.2) suitMot();
+    // Trois gestes : les photos partent écartées, la distance entre elles se referme.
+    const g = trio.getBoundingClientRect();
+    if (g.top < v * 1.2 && g.bottom > -v * 0.2)
+      pose(trio, 'e', doux ? 0 : 1 - ss(0, 1, (v * 0.98 - g.top) / (v * 0.72)));
+    const u = mur.getBoundingClientRect();
+    if (u.top < v * 1.1 && u.bottom > -v * 0.1)
+      pose(mur, 'd', doux ? 0.5 : clamp((v - u.top) / (v + u.height)));
   }
   ecoute(
     window,
@@ -1010,7 +1175,7 @@ export function demarreAccueil(racine, COACHS) {
   }
   /** Le mot « Nakama » saute lettre par lettre quand le meilleur coach change. */
   function brille() {
-    $$('#nk span').forEach((e, i) =>
+    $$('#nk .l').forEach((e, i) =>
       anime(
         e,
         [
@@ -1050,7 +1215,7 @@ export function demarreAccueil(racine, COACHS) {
 
   /* ---------- Vidéos : elles ne tournent que lorsqu'on les voit ---------- */
   const leve = () =>
-    $$('#leve span span').forEach((e, i) =>
+    $$('#leve .l').forEach((e, i) =>
       anime(
         e,
         [
