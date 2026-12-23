@@ -1223,6 +1223,11 @@ export function demarreAccueil(racine, COACHS) {
         if (N.entre) return;
         N.entre = true;
         html.classList.add('entre');
+        try {
+          sessionStorage.setItem('nakama_entree_vue', '1');
+        } catch {
+          /* stockage indisponible */
+        }
         if (!d) setTimeout(brille, 250);
       };
     if (vu || doux) entre();
